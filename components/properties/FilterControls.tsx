@@ -5,13 +5,14 @@ import { useEffect, useRef, useState } from "react";
 import {
   featureLabels,
   operationLabels,
-  priceSteps,
+  rentSteps,
+  saleSteps,
   propertyTypeLabels,
   sortLabels,
   type PropertyFilters,
   type SortKey,
 } from "@/lib/filters";
-import { formatCompactUSD } from "@/lib/format";
+import { formatCompact } from "@/lib/format";
 import type { FeatureKey, Operation, PropertyType } from "@/lib/types";
 
 export type FiltersChange = (patch: Partial<PropertyFilters>) => void;
@@ -182,11 +183,13 @@ export function TypeSelect({ value, onChange, id = "filtro-tipo" }: { value: Pro
 
 export function PriceSelect({
   kind,
+  operation,
   value,
   onChange,
   id,
 }: {
   kind: "min" | "max";
+  operation: Operation | "";
   value: number | null;
   onChange: (v: number | null) => void;
   id: string;
@@ -203,9 +206,9 @@ export function PriceSelect({
         onChange={(e) => onChange(e.target.value === "" ? null : Number(e.target.value))}
       >
         <option value="">{kind === "min" ? "Sin mínimo" : "Sin máximo"}</option>
-        {priceSteps.map((v) => (
+        {(operation === "alquiler" ? rentSteps : saleSteps).map((v) => (
           <option key={v} value={v}>
-            {kind === "min" ? "Desde" : "Hasta"} {formatCompactUSD(v)}
+            {kind === "min" ? "Desde" : "Hasta"} {formatCompact(v)}
           </option>
         ))}
       </select>
@@ -251,7 +254,7 @@ export function FilterPanel({
   return (
     <div className="space-y-6">
       <Group title="Operación">
-        <OperationToggle value={filters.operation} onChange={(operation) => onChange({ operation })} />
+        <OperationToggle value={filters.operation} onChange={(operation) => onChange({ operation, minPrice: null, maxPrice: null })} />
       </Group>
 
       <Group title="Ubicación">
@@ -268,11 +271,11 @@ export function FilterPanel({
         </div>
       </Group>
 
-      <Group title="Precio (USD)">
+      <Group title={filters.operation === "alquiler" ? "Precio por mes (RD$)" : "Precio (RD$)"}>
         {/* En la barra lateral (lg) no caben dos selectores lado a lado */}
         <div className="grid grid-cols-2 gap-3 lg:grid-cols-1">
-          <PriceSelect id={`${idPrefix}-min`} kind="min" value={filters.minPrice} onChange={(minPrice) => onChange({ minPrice })} />
-          <PriceSelect id={`${idPrefix}-max`} kind="max" value={filters.maxPrice} onChange={(maxPrice) => onChange({ maxPrice })} />
+          <PriceSelect id={`${idPrefix}-min`} kind="min" operation={filters.operation} value={filters.minPrice} onChange={(minPrice) => onChange({ minPrice, operation: filters.operation || (minPrice != null ? "venta" : "") })} />
+          <PriceSelect id={`${idPrefix}-max`} kind="max" operation={filters.operation} value={filters.maxPrice} onChange={(maxPrice) => onChange({ maxPrice, operation: filters.operation || (maxPrice != null ? "venta" : "") })} />
         </div>
       </Group>
 
@@ -307,11 +310,11 @@ export function FilterPanel({
 export function ActiveFilterChips({ filters, onChange, onClear }: { filters: PropertyFilters; onChange: FiltersChange; onClear: () => void }) {
   const chips: { key: string; label: string; remove: () => void }[] = [];
   if (filters.q.trim()) chips.push({ key: "q", label: `«${filters.q.trim()}»`, remove: () => onChange({ q: "" }) });
-  if (filters.operation) chips.push({ key: "op", label: operationLabels[filters.operation], remove: () => onChange({ operation: "" }) });
+  if (filters.operation) chips.push({ key: "op", label: operationLabels[filters.operation], remove: () => onChange({ operation: "", minPrice: null, maxPrice: null }) });
   if (filters.location) chips.push({ key: "loc", label: filters.location, remove: () => onChange({ location: "" }) });
   if (filters.type) chips.push({ key: "tipo", label: propertyTypeLabels[filters.type], remove: () => onChange({ type: "" }) });
-  if (filters.minPrice != null) chips.push({ key: "min", label: `Desde ${formatCompactUSD(filters.minPrice)}`, remove: () => onChange({ minPrice: null }) });
-  if (filters.maxPrice != null) chips.push({ key: "max", label: `Hasta ${formatCompactUSD(filters.maxPrice)}`, remove: () => onChange({ maxPrice: null }) });
+  if (filters.minPrice != null) chips.push({ key: "min", label: `Desde ${formatCompact(filters.minPrice)}`, remove: () => onChange({ minPrice: null }) });
+  if (filters.maxPrice != null) chips.push({ key: "max", label: `Hasta ${formatCompact(filters.maxPrice)}`, remove: () => onChange({ maxPrice: null }) });
   if (filters.bedrooms != null) chips.push({ key: "hab", label: `${filters.bedrooms}+ hab.`, remove: () => onChange({ bedrooms: null }) });
   for (const f of filters.features) {
     chips.push({ key: `car-${f}`, label: featureLabels[f], remove: () => onChange({ features: filters.features.filter((x) => x !== f) }) });

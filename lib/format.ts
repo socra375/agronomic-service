@@ -1,28 +1,19 @@
 import type { Property } from "./types";
 
-const formatters = new Map<string, Intl.NumberFormat>();
+const pesos = new Intl.NumberFormat("es-DO", { style: "currency", currency: "DOP", maximumFractionDigits: 0 });
 
-function formatter(currency: string) {
-  let f = formatters.get(currency);
-  if (!f) {
-    f = new Intl.NumberFormat("es-DO", { style: "currency", currency, maximumFractionDigits: 0 });
-    formatters.set(currency, f);
-  }
-  return f;
-}
-
-export function formatPrice(property: Pick<Property, "price" | "currency" | "operation">): string {
-  const base = formatter(property.currency).format(property.price);
+export function formatPrice(property: Pick<Property, "price" | "operation">): string {
+  const base = pesos.format(property.price);
   return property.operation === "alquiler" ? `${base} /mes` : base;
 }
 
-/** Etiqueta corta para selectores de precio: 150000 → "US$150 mil". */
-export function formatCompactUSD(value: number): string {
+/** Etiqueta corta para selectores de precio: 150000 → "RD$150 mil". */
+export function formatCompact(value: number): string {
   if (value >= 1_000_000) {
-    return `US$${(value / 1_000_000).toLocaleString("es-DO", { maximumFractionDigits: 1 })} M`;
+    return `RD$${(value / 1_000_000).toLocaleString("es-DO", { maximumFractionDigits: 1 })} M`;
   }
-  if (value >= 1_000) return `US$${Math.round(value / 1_000)} mil`;
-  return `US$${value}`;
+  if (value >= 1_000) return `RD$${Math.round(value / 1_000)} mil`;
+  return `RD$${value}`;
 }
 
 export function formatArea(m2: number): string {

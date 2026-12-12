@@ -25,8 +25,8 @@ export default function OpengraphImage() {
         <div style={{ display: "flex", alignItems: "center", gap: 20 }}>
           <div style={{ width: 56, height: 56, borderRadius: 28, background: "#B8935A" }} />
           <div style={{ display: "flex", flexDirection: "column" }}>
-            <span style={{ fontSize: 40 }}>Agronómic</span>
-            <span style={{ fontSize: 16, letterSpacing: 8, color: "#D2B27A" }}>SERVICES, S. A.</span>
+            <span style={{ fontSize: 40 }}>Agronomic</span>
+            <span style={{ fontSize: 16, letterSpacing: 8, color: "#D2B27A" }}>SERVICE, S.A.</span>
           </div>
         </div>
         <div style={{ display: "flex", flexDirection: "column" }}>

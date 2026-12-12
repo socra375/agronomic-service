@@ -3,6 +3,7 @@
  * Hoy devuelve los datos de ejemplo. En la fase 2 se reemplaza el interior de estas
  * funciones por consultas a Supabase sin tocar los componentes.
  */
+import { content } from "../content";
 import { formatPrice } from "../format";
 import { gallery, heroSlides, properties, services, zones } from "../sample-data";
 import { normalize } from "../normalize";
@@ -36,6 +37,10 @@ export async function getZones(): Promise<ZoneWithCount[]> {
     ...z,
     count: properties.filter((p) => normalize(p.location) === normalize(z.name)).length,
   }));
+}
+
+export async function getContent() {
+  return content;
 }
 
 export async function getServices(): Promise<Service[]> {

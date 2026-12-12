@@ -39,7 +39,7 @@ export function propertyJsonLd(p: Property) {
     offers: {
       "@type": "Offer",
       price: p.price,
-      priceCurrency: p.currency,
+      priceCurrency: "DOP",
       businessFunction: p.operation === "venta" ? "http://purl.org/goodrelations/v1#Sell" : "http://purl.org/goodrelations/v1#LeaseOut",
       seller: { "@type": "Organization", name: siteConfig.name },
     },

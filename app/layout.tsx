@@ -8,6 +8,7 @@ import "@fontsource/nunito-sans/latin-700.css";
 import "./globals.css";
 import { Footer } from "@/components/layout/Footer";
 import { Header } from "@/components/layout/Header";
+import { WhatsAppButton } from "@/components/ui/WhatsAppButton";
 import { jsonLdScript, localBusinessJsonLd } from "@/lib/seo";
 import { siteConfig } from "@/lib/site-config";
 
@@ -63,6 +64,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <Header />
         <main id="contenido">{children}</main>
         <Footer />
+        <WhatsAppButton />
       </body>
     </html>
   );

@@ -64,7 +64,8 @@ export const sortLabels: Record<SortKey, string> = {
   "area-desc": "Mayor superficie",
 };
 
-export const priceSteps = [50_000, 100_000, 150_000, 250_000, 400_000, 600_000, 1_000_000, 2_000_000];
+export const saleSteps = [5_000_000, 10_000_000, 15_000_000, 20_000_000, 30_000_000, 50_000_000, 75_000_000, 120_000_000];
+export const rentSteps = [50_000, 75_000, 100_000, 150_000, 200_000, 300_000];
 
 function searchableText(p: Property): string {
   return normalize(
@@ -75,6 +76,8 @@ function searchableText(p: Property): string {
 export function filterProperties(properties: Property[], filters: PropertyFilters): Property[] {
   const terms = normalize(filters.q).split(/\s+/).filter(Boolean);
   const location = normalize(filters.location);
+  // Sin operación, un precio se lee como precio de venta: así un alquiler de RD$112,000 no entra en «hasta RD$300,000».
+  const operation = filters.operation || (filters.minPrice != null || filters.maxPrice != null ? "venta" : "");
 
   const result = properties.filter((p) => {
     if (terms.length) {
@@ -83,7 +86,7 @@ export function filterProperties(properties: Property[], filters: PropertyFilter
     }
     if (location && normalize(p.location) !== location) return false;
     if (filters.type && p.type !== filters.type) return false;
-    if (filters.operation && p.operation !== filters.operation) return false;
+    if (operation && p.operation !== operation) return false;
     if (filters.minPrice != null && p.price < filters.minPrice) return false;
     if (filters.maxPrice != null && p.price > filters.maxPrice) return false;
     if (filters.bedrooms != null && p.bedrooms < filters.bedrooms) return false;
@@ -148,13 +151,18 @@ export function parseFilters(params: ParamsLike): PropertyFilters {
   const op = params.get("op");
   const orden = params.get("orden");
 
+  const minPrice = toNumber(params.get("min"));
+  const maxPrice = toNumber(params.get("max"));
+  // Un precio sin operación válida es de venta (igual que en filterProperties).
+  const operation = isIn(op, ops) ? op : minPrice != null || maxPrice != null ? "venta" : "";
+
   return {
     q: params.get("q") ?? "",
     location: params.get("loc") ?? "",
     type: isIn(tipo, types) ? tipo : "",
-    operation: isIn(op, ops) ? op : "",
-    minPrice: toNumber(params.get("min")),
-    maxPrice: toNumber(params.get("max")),
+    operation,
+    minPrice,
+    maxPrice,
     bedrooms: toNumber(params.get("hab")),
     features: (params.get("car") ?? "")
       .split(",")

@@ -1,6 +1,6 @@
 import { Search } from "lucide-react";
-import { formatCompactUSD } from "@/lib/format";
-import { priceSteps, propertyTypeLabels } from "@/lib/filters";
+import { formatCompact } from "@/lib/format";
+import { propertyTypeLabels, saleSteps } from "@/lib/filters";
 import { siteConfig } from "@/lib/site-config";
 import type { HeroSlide } from "@/lib/types";
 import { ButtonLink } from "../ui/Button";
@@ -11,17 +11,16 @@ import { HeroSlideshow } from "./HeroSlideshow";
  * El h1 nombra la categoría y el lugar (no cambia con las fotos, bueno para SEO).
  * El buscador es un GET normal a /propiedades: funciona aunque JavaScript no haya cargado.
  */
-export function Hero({ slides, locations }: { slides: HeroSlide[]; locations: string[] }) {
+export function Hero({ content, slides, locations }: { content: { title: string; subtitle: string }; slides: HeroSlide[]; locations: string[] }) {
   return (
     <HeroSlideshow slides={slides}>
       <div className="mt-6 grid gap-6 lg:grid-cols-[1fr_auto] lg:items-end">
         <div className="max-w-xl">
           <h1 className="font-sans text-sm font-bold uppercase tracking-[0.2em] !text-dorado-claro">
-            Jardinería y bienes raíces en República Dominicana
+            {content.title}
           </h1>
           <p className="mt-3 text-lg leading-relaxed text-marfil/90">
-            Diseñamos, sembramos y cuidamos jardines, y vendemos y alquilamos casas, villas y solares en Punta Cana, Santo Domingo,
-            Santiago y otras zonas.
+            {content.subtitle}
           </p>
         </div>
         <div className="flex flex-wrap gap-3">
@@ -68,9 +67,9 @@ export function Hero({ slides, locations }: { slides: HeroSlide[]; locations: st
           <span className="text-[0.6875rem] font-bold uppercase tracking-[0.18em] text-dorado-oscuro">Presupuesto</span>
           <select name="max" className="mt-0.5 appearance-none bg-transparent py-1 text-base font-semibold text-bosque focus:outline-none" defaultValue="">
             <option value="">Sin límite</option>
-            {priceSteps.map((v) => (
+            {saleSteps.map((v) => (
               <option key={v} value={v}>
-                Hasta {formatCompactUSD(v)}
+                Hasta {formatCompact(v)}
               </option>
             ))}
           </select>

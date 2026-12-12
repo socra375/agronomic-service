@@ -1,16 +1,16 @@
-import { ctaImage } from "@/lib/sample-data";
+import type { PropertyImage } from "@/lib/types";
 import { ButtonLink } from "../ui/Button";
 import { SmartImage } from "../ui/SmartImage";
 
-export function CtaBand() {
+export function CtaBand({ content }: { content: { eyebrow: string; title: string; image: PropertyImage } }) {
   return (
     <section aria-labelledby="cta-titulo" className="relative isolate overflow-hidden bg-bosque py-28 sm:py-36">
-      <SmartImage src={ctaImage.src} alt="" fill sizes="100vw" className="-z-10 object-cover" />
+      <SmartImage src={content.image.src} alt="" fill sizes="100vw" className="-z-10 object-cover" />
       <div className="absolute inset-0 -z-10 bg-noche/65" aria-hidden />
       <div className="container-site text-center">
-        <p className="eyebrow eyebrow-light justify-center">Empecemos</p>
+        <p className="eyebrow eyebrow-light justify-center">{content.eyebrow}</p>
         <h2 id="cta-titulo" className="mx-auto mt-5 max-w-3xl text-4xl !text-marfil sm:text-6xl">
-          Visitas de diseño para jardines y terrazas
+          {content.title}
         </h2>
         <div className="mt-10 flex flex-wrap justify-center gap-3">
           <ButtonLink href="/#solicitar" size="lg">

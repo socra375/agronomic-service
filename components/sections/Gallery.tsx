@@ -3,7 +3,7 @@
 import { Expand } from "lucide-react";
 import dynamic from "next/dynamic";
 import { useMemo, useState } from "react";
-import type { GalleryCategory, GalleryImage } from "@/lib/types";
+import type { GalleryCategory, GalleryImage, Heading } from "@/lib/types";
 import { SectionHeading } from "../ui/SectionHeading";
 import { SmartImage } from "../ui/SmartImage";
 
@@ -21,7 +21,7 @@ const shapeClass = {
   square: "",
 };
 
-export function Gallery({ images }: { images: GalleryImage[] }) {
+export function Gallery({ content, images }: { content: Heading; images: GalleryImage[] }) {
   const [tab, setTab] = useState<GalleryCategory | "todas">("todas");
   const [open, setOpen] = useState<number | null>(null);
   const list = useMemo(() => (tab === "todas" ? images : images.filter((i) => i.category === tab)), [images, tab]);
@@ -30,13 +30,7 @@ export function Gallery({ images }: { images: GalleryImage[] }) {
     <section id="galeria" aria-labelledby="galeria-titulo" className="bg-bosque py-24 text-marfil sm:py-32">
       <div className="container-site">
         <div className="flex flex-col justify-between gap-8 lg:flex-row lg:items-end">
-          <SectionHeading
-            id="galeria-titulo"
-            tone="light"
-            eyebrow="Galería"
-            title="Fotos de jardines y propiedades"
-            intro="Jardines que hemos creado y diseñado, y propiedades de nuestro catálogo."
-          />
+          <SectionHeading id="galeria-titulo" tone="light" {...content} />
           <div role="tablist" aria-label="Filtrar galería" className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 sm:mx-0 sm:px-0">
             {tabs.map((t) => (
               <button
