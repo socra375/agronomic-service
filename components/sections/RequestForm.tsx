@@ -96,7 +96,7 @@ export function RequestForm({ serviceOptions, defaultService = "", defaultMessag
     "aria-invalid": errors[name] ? (true as const) : undefined,
     "aria-describedby": errors[name] ? `${uid}-${name}-error` : undefined,
   });
-  const ErrorText = ({ name }: { name: keyof LeadInput }) =>
+  const errorText = (name: keyof LeadInput) =>
     errors[name] ? (
       <p id={`${uid}-${name}-error`} className="mt-1.5 text-sm font-semibold text-[#a63d2f]">
         {errors[name]}
@@ -111,21 +111,21 @@ export function RequestForm({ serviceOptions, defaultService = "", defaultMessag
             Nombre completo
           </label>
           <input {...field("name")} type="text" autoComplete="name" className="field" placeholder="Tu nombre" required />
-          <ErrorText name="name" />
+          {errorText("name")}
         </div>
         <div>
           <label htmlFor={`${uid}-phone`} className="label">
             Teléfono
           </label>
           <input {...field("phone")} type="tel" autoComplete="tel" inputMode="tel" className="field" placeholder="809 000 0000" required />
-          <ErrorText name="phone" />
+          {errorText("phone")}
         </div>
         <div>
           <label htmlFor={`${uid}-email`} className="label">
             Correo electrónico
           </label>
           <input {...field("email")} type="email" autoComplete="email" className="field" placeholder="tu@correo.com" required />
-          <ErrorText name="email" />
+          {errorText("email")}
         </div>
         <div className={compact ? "" : "sm:col-span-2"}>
           <label htmlFor={`${uid}-service`} className="label">
@@ -141,7 +141,7 @@ export function RequestForm({ serviceOptions, defaultService = "", defaultMessag
               </option>
             ))}
           </select>
-          <ErrorText name="service" />
+          {errorText("service")}
         </div>
         <div className={compact ? "" : "sm:col-span-2"}>
           <label htmlFor={`${uid}-message`} className="label">
@@ -154,7 +154,7 @@ export function RequestForm({ serviceOptions, defaultService = "", defaultMessag
             defaultValue={defaultMessage}
             placeholder="Cuéntanos sobre tu espacio o la propiedad que buscas"
           />
-          <ErrorText name="message" />
+          {errorText("message")}
         </div>
 
         {/* Honeypot: oculto para personas y lectores de pantalla */}

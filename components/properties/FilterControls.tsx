@@ -33,10 +33,16 @@ export function SearchBox({
   const [text, setText] = useState(value);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const latest = useRef(onChange);
-  latest.current = onChange;
+  useEffect(() => {
+    latest.current = onChange;
+  });
 
   // Si el valor cambia desde fuera (p. ej. «Limpiar»), se refleja en el input.
-  useEffect(() => setText(value), [value]);
+  const [prevValue, setPrevValue] = useState(value);
+  if (prevValue !== value) {
+    setPrevValue(value);
+    setText(value);
+  }
   useEffect(() => () => void (timer.current && clearTimeout(timer.current)), []);
 
   const update = (v: string) => {
