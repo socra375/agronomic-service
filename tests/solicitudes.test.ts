@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { POST } from "@/app/api/solicitudes/route";
+import { POST } from "@/app/(site)/api/solicitudes/route";
 
 const valid = { name: "Ana Pérez", phone: "809 555 1234", email: "ana@example.com", service: "Compra de propiedad", message: "Hola", source: "test" };
 
