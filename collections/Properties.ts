@@ -2,6 +2,7 @@ import type { CollectionConfig } from "payload";
 import { featureLabels, operationLabels, propertyTypeLabels } from "@/lib/filters";
 import { normalize } from "@/lib/normalize";
 import { draftRead, options } from "./access";
+import { revalidateHooks } from "./revalidate";
 
 const num = (name: string, label: string, extra: object = {}) => ({ name, label, type: "number" as const, min: 0, ...extra });
 
@@ -11,6 +12,7 @@ export const Properties: CollectionConfig = {
   admin: { useAsTitle: "title", defaultColumns: ["title", "operation", "type", "price", "_status"] },
   versions: { drafts: true },
   access: draftRead,
+  hooks: revalidateHooks,
   fields: [
     { name: "title", label: "Título", type: "text", required: true },
     {

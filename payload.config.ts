@@ -13,22 +13,39 @@ import { Properties } from "./collections/Properties";
 import { Services } from "./collections/Services";
 import { Users } from "./collections/Users";
 import { Zones } from "./collections/Zones";
+import { seedDemo } from "./lib/seed";
 import { Business } from "./globals/Business";
 import { PageContent } from "./globals/PageContent";
 import { Settings } from "./globals/Settings";
 
 if (!process.env.PAYLOAD_SECRET) throw new Error("Falta PAYLOAD_SECRET");
+if (!process.env.DATABASE_URL) throw new Error("Falta DATABASE_URL");
 
 const dirname = path.dirname(fileURLToPath(import.meta.url));
 
 export default buildConfig({
   secret: process.env.PAYLOAD_SECRET,
   routes: { api: "/api/cms", admin: "/admin" },
-  admin: { user: "users", avatar: "default", meta: { titleSuffix: " · Agronomic Service" } },
+  admin: {
+    user: "users",
+    avatar: "default",
+    meta: { titleSuffix: " · Agronomic Service" },
+    components: { beforeDashboard: ["/components/admin/DemoData#DemoData"] },
+  },
   i18n: { supportedLanguages: { es }, fallbackLanguage: "es" },
   graphQL: { disable: true },
   collections: [Users, Media, Zones, Properties, Services, Gallery, HeroSlides, Leads],
   globals: [Business, PageContent, Settings],
+  endpoints: [
+    {
+      path: "/seed-demo",
+      method: "post",
+      handler: async (req) => {
+        if (!req.user) return Response.json({ error: "Inicia sesión para continuar." }, { status: 401 });
+        return Response.json(await seedDemo(req.payload));
+      },
+    },
+  ],
   // Siempre con migraciones (también en desarrollo): lo probado es lo que llega a producción.
   db: postgresAdapter({
     pool: { connectionString: process.env.DATABASE_URL },

@@ -1,6 +1,7 @@
 import type { CollectionConfig } from "payload";
 import type { ServiceIcon } from "@/lib/types";
 import { draftRead, options } from "./access";
+import { revalidateHooks } from "./revalidate";
 
 const icons = {
   trees: "Árboles",
@@ -17,6 +18,7 @@ export const Services: CollectionConfig = {
   defaultSort: "order",
   versions: { drafts: true },
   access: draftRead,
+  hooks: revalidateHooks,
   fields: [
     { name: "title", label: "Título", type: "text", required: true },
     { name: "description", label: "Descripción", type: "textarea" },

@@ -72,7 +72,8 @@ export interface Zone {
   name: string;
   province: string;
   tagline: string;
-  image: PropertyImage;
+  /** Opcional en el panel: la tarjeta se ve sin foto. */
+  image?: PropertyImage;
 }
 
 export type ServiceIcon = "trees" | "flower" | "sprout" | "clipboard" | "lightbulb";
@@ -105,4 +106,32 @@ export interface GalleryImage {
   category: GalleryCategory;
   /** Forma en la cuadrícula. */
   shape?: "tall" | "wide" | "square";
+}
+
+export interface SocialLink {
+  name: string;
+  href: string;
+  icon: "instagram" | "facebook";
+}
+
+/** Información del negocio (global «business» + valores por defecto de `lib/site-config.ts`). */
+export interface Business {
+  name: string;
+  shortName: string;
+  tagline: string;
+  description: string;
+  phone: string;
+  phoneHref: string;
+  email: string;
+  address: string;
+  hours: string;
+  lat: number;
+  lng: number;
+  /** Formato internacional sin «+». */
+  whatsapp: string;
+  social: SocialLink[];
+}
+
+export interface SiteSettings {
+  logo?: PropertyImage;
 }

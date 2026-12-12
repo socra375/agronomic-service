@@ -41,6 +41,9 @@ export default async function PropertiesPage() {
         />
         <div className="mt-14">
           {/* useSearchParams requiere Suspense. El fallback muestra todo el catálogo sin JS (bueno para SEO). */}
+          {properties.length === 0 ? (
+            <p className="text-lg text-tinta">Pronto publicaremos nuevas propiedades. Mientras tanto, cuéntanos qué buscas desde el formulario de contacto.</p>
+          ) : (
           <Suspense
             fallback={
               <ul className="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
@@ -54,6 +57,7 @@ export default async function PropertiesPage() {
           >
             <CatalogFull properties={properties} locations={locations} />
           </Suspense>
+          )}
         </div>
       </div>
     </div>

@@ -1,6 +1,8 @@
+import { revalidateSite } from "@/collections/revalidate";
 import type { Field, GlobalConfig } from "payload";
+import { httpsUrl } from "@/collections/validate-url";
 import { options } from "@/collections/access";
-import { siteConfig as s } from "@/lib/site-config";
+import { businessDefaults as s } from "@/lib/site-config";
 
 const text = (
   name: string,
@@ -14,6 +16,7 @@ export const Business: GlobalConfig = {
   slug: "business",
   label: "Información del negocio",
   access: { read: () => true, update: ({ req }) => Boolean(req.user) },
+  hooks: { afterChange: [revalidateSite] },
   fields: [
     text("name", "Nombre legal", s.name),
     text("shortName", "Nombre corto", s.shortName),
@@ -33,7 +36,7 @@ export const Business: GlobalConfig = {
       defaultValue: s.social.map(({ name, href, icon }) => ({ name, url: href, icon })),
       fields: [
         { name: "name", label: "Nombre", type: "text", required: true },
-        { name: "url", label: "Enlace", type: "text", required: true },
+        { name: "url", label: "Enlace", type: "text", required: true, validate: httpsUrl },
         { name: "icon", label: "Icono", type: "select", required: true, options: options({ instagram: "Instagram", facebook: "Facebook" }) },
       ],
     },

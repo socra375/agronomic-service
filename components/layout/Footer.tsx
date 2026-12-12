@@ -1,14 +1,13 @@
 import { Clock, Mail, MapPin, Phone } from "lucide-react";
 import Link from "next/link";
 import { siteConfig } from "@/lib/site-config";
-import { getZones } from "@/lib/data";
+import { getBusiness, getSettings, getZones } from "@/lib/data";
 import { Logo } from "../ui/Logo";
 import { SocialIcon } from "../ui/SocialIcon";
 import { MapEmbed } from "./MapEmbed";
 
 export async function Footer() {
-  const { contact } = siteConfig;
-  const zones = await getZones();
+  const [contact, { logo }, zones] = await Promise.all([getBusiness(), getSettings(), getZones()]);
   const year = new Date().getFullYear();
 
   return (
@@ -18,10 +17,10 @@ export async function Footer() {
       </h2>
       <div className="container-site grid gap-12 py-16 lg:grid-cols-12 lg:py-20">
         <div className="lg:col-span-4">
-          <Logo tone="light" />
-          <p className="mt-6 max-w-sm leading-relaxed">{siteConfig.description}</p>
+          <Logo tone="light" logo={logo} />
+          <p className="mt-6 max-w-sm leading-relaxed">{contact.description}</p>
           <ul className="mt-8 flex gap-3">
-            {siteConfig.social.map((s) => (
+            {contact.social.map((s) => (
               <li key={s.name}>
                 <a
                   href={s.href}
@@ -55,6 +54,7 @@ export async function Footer() {
               </li>
             </ul>
           </div>
+          {zones.length > 0 && (
           <div>
             <p className="eyebrow eyebrow-light">Zonas</p>
             <ul className="mt-5 space-y-3">
@@ -67,6 +67,7 @@ export async function Footer() {
               ))}
             </ul>
           </div>
+          )}
         </div>
 
         <div className="lg:col-span-4">
@@ -105,7 +106,7 @@ export async function Footer() {
       <div className="border-t border-marfil/10">
         <div className="container-site flex flex-col gap-2 py-6 text-sm sm:flex-row sm:items-center sm:justify-between">
           <p>
-            © {year} {siteConfig.name} Todos los derechos reservados.
+            © {year} {contact.name} Todos los derechos reservados.
           </p>
           <p className="text-salvia-medio">República Dominicana</p>
         </div>

@@ -1,10 +1,12 @@
+import { getBusiness } from "@/lib/data";
 import { waLink } from "@/lib/whatsapp";
 
 /** Botón flotante. z-40: queda por debajo del menú móvil del Header (z-50). */
-export function WhatsAppButton() {
+export async function WhatsAppButton() {
+  const { whatsapp } = await getBusiness();
   return (
     <a
-      href={waLink("Hola, quiero información sobre sus servicios.")}
+      href={waLink(whatsapp, "Hola, quiero información sobre sus servicios.")}
       target="_blank"
       rel="noopener noreferrer"
       aria-label="Escribir por WhatsApp"

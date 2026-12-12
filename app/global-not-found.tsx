@@ -8,16 +8,18 @@ import "@fontsource/nunito-sans/latin-700.css";
 import "./(site)/globals.css";
 import { Footer } from "@/components/layout/Footer";
 import { Header } from "@/components/layout/Header";
+import { getBusiness, getSettings } from "@/lib/data";
 import NotFound from "./(site)/not-found";
 
 export const metadata: Metadata = { title: "Página no encontrada" };
 
 // Sin root layout, Next renderiza esta página para cualquier URL desconocida: necesita su propio <html>.
-export default function GlobalNotFound() {
+export default async function GlobalNotFound() {
+  const [business, { logo }] = await Promise.all([getBusiness(), getSettings()]);
   return (
     <html lang="es-DO">
       <body>
-        <Header />
+        <Header business={business} logo={logo} />
         <main id="contenido">
           <NotFound />
         </main>

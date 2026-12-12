@@ -6,16 +6,18 @@ import { MapEmbed } from "@/components/layout/MapEmbed";
 import { PropertyCard } from "@/components/properties/PropertyCard";
 import { PropertyGallery } from "@/components/properties/PropertyGallery";
 import { RequestForm } from "@/components/sections/RequestForm";
-import { getProperties, getPropertyBySlug, getServices, getSimilarProperties } from "@/lib/data";
+import { getBusiness, getProperties, getPropertyBySlug, getServices, getSimilarProperties } from "@/lib/data";
 import { featureLabels, operationLabels, propertyTypeLabels } from "@/lib/filters";
 import { formatArea, formatPrice } from "@/lib/format";
 import { extraServiceOptions } from "@/lib/lead-schema";
 import { jsonLdScript, propertyJsonLd } from "@/lib/seo";
-import { siteConfig } from "@/lib/site-config";
 import { waLink } from "@/lib/whatsapp";
 import { buttonClasses } from "@/components/ui/Button";
 
 type Params = { slug: string };
+
+// Las fichas nuevas (publicadas después del build) se generan al primer acceso.
+export const dynamicParams = true;
 
 export async function generateStaticParams(): Promise<Params[]> {
   const properties = await getProperties();
@@ -44,7 +46,7 @@ export default async function PropertyPage({ params }: { params: Promise<Params>
   const p = await getPropertyBySlug(slug);
   if (!p) notFound();
 
-  const [similar, services] = await Promise.all([getSimilarProperties(p), getServices()]);
+  const [similar, services, business] = await Promise.all([getSimilarProperties(p), getServices(), getBusiness()]);
   const isLand = p.type === "solar";
 
   const facts = [
@@ -59,7 +61,7 @@ export default async function PropertyPage({ params }: { params: Promise<Params>
 
   return (
     <article className="pb-24 pt-28 sm:pb-32 sm:pt-36">
-      <script type="application/ld+json" dangerouslySetInnerHTML={jsonLdScript(propertyJsonLd(p))} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={jsonLdScript(propertyJsonLd(p, business.name))} />
 
       <div className="container-site">
         <nav aria-label="Ruta de navegación" className="mb-6 text-sm text-gris">
@@ -177,12 +179,12 @@ export default async function PropertyPage({ params }: { params: Promise<Params>
                 </h2>
                 <p className="mt-2 text-sm text-salvia-claro">
                   O llámanos al{" "}
-                  <a href={siteConfig.contact.phoneHref} className="font-bold text-marfil underline-offset-4 hover:underline">
-                    {siteConfig.contact.phone}
+                  <a href={business.phoneHref} className="font-bold text-marfil underline-offset-4 hover:underline">
+                    {business.phone}
                   </a>
                 </p>
                 <a
-                  href={waLink(`Hola, me interesa «${p.title}» (${p.location}). ¿Podrían darme más información?`)}
+                  href={waLink(business.whatsapp, `Hola, me interesa «${p.title}» (${p.location}). ¿Podrían darme más información?`)}
                   target="_blank"
                   rel="noopener noreferrer"
                   className={buttonClasses({ variant: "outline-light", className: "mt-4 w-full" })}

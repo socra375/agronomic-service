@@ -1,3 +1,4 @@
+import { revalidateSite } from "@/collections/revalidate";
 import type { Field, GlobalConfig } from "payload";
 import { content as c } from "@/lib/content";
 
@@ -16,6 +17,7 @@ const section = (name: string, label: string, values: Record<string, string>, ex
   name,
   label,
   type: "group",
+  hooks: { afterChange: [revalidateSite] },
   fields: [...texts(values), ...extra],
 });
 

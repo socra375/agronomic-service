@@ -26,6 +26,7 @@ export function Gallery({ content, images }: { content: Heading; images: Gallery
   const [open, setOpen] = useState<number | null>(null);
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const list = useMemo(() => (tab === "todas" ? images : images.filter((i) => i.category === tab)), [images, tab]);
+  if (!images.length) return null;
 
   const onTabKey = (e: React.KeyboardEvent, i: number) => {
     const next = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: tabs.length - 1 }[e.key];

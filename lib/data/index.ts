@@ -1,25 +1,34 @@
 /**
- * Capa de acceso a datos.
- * Hoy devuelve los datos de ejemplo. En la fase 2 se reemplaza el interior de estas
- * funciones por consultas a Supabase sin tocar los componentes.
+ * Capa de acceso a datos: lee la base de Payload con la Local API. Solo documentos publicados y
+ * con las reglas de acceso públicas (`overrideAccess: false`, sin usuario). Los componentes
+ * reciben los tipos de `lib/types.ts`; el mapeo vive en `./map`.
  */
-import { content } from "../content";
+import config from "@payload-config";
+import { cache } from "react";
+import { getPayload } from "payload";
+import { content as contentDefaults } from "../content";
 import { formatPrice } from "../format";
-import { gallery, heroSlides, properties, services, zones } from "../sample-data";
 import { normalize } from "../normalize";
-import type { GalleryImage, HeroSlide, Property, Service, Zone } from "../types";
+import { businessDefaults } from "../site-config";
+import type { Business, GalleryImage, HeroSlide, Property, Service, SiteSettings, Zone } from "../types";
+import { toBusiness, toContent, toGalleryImage, toHeroSlide, toImage, toProperty, toService, toZone } from "./map";
 
-export async function getProperties(): Promise<Property[]> {
-  return properties;
-}
+const published = { _status: { equals: "published" } } as const;
+const all = { depth: 1, pagination: false as const, draft: false, overrideAccess: false } as const;
+
+export const getProperties = cache(async (): Promise<Property[]> => {
+  const payload = await getPayload({ config });
+  const { docs } = await payload.find({ collection: "properties", where: published, sort: "-createdAt", ...all });
+  return docs.map(toProperty);
+});
 
 export async function getPropertyBySlug(slug: string): Promise<Property | null> {
-  return properties.find((p) => p.slug === slug) ?? null;
+  return (await getProperties()).find((p) => p.slug === slug) ?? null;
 }
 
 /** Propiedades parecidas: misma zona o mismo tipo, sin repetir la actual. */
 export async function getSimilarProperties(property: Property, limit = 3): Promise<Property[]> {
-  return properties
+  return (await getProperties())
     .filter((p) => p.id !== property.id && (p.location === property.location || p.type === property.type))
     .slice(0, limit);
 }
@@ -28,29 +37,67 @@ export interface ZoneWithCount extends Zone {
   count: number;
 }
 
-export async function getZones(): Promise<ZoneWithCount[]> {
-  return zones.map((z) => ({
+export const getZones = cache(async (): Promise<ZoneWithCount[]> => {
+  const payload = await getPayload({ config });
+  const [{ docs }, properties] = await Promise.all([
+    payload.find({ collection: "zones", sort: "order", ...all }),
+    getProperties(),
+  ]);
+  return docs.map(toZone).map((z) => ({
     ...z,
     count: properties.filter((p) => normalize(p.location) === normalize(z.name)).length,
   }));
-}
+});
 
-export async function getContent() {
-  return content;
-}
+export const getContent = cache(async (): Promise<typeof contentDefaults> => {
+  const payload = await getPayload({ config });
+  return toContent(await payload.findGlobal({ slug: "page-content", depth: 1, overrideAccess: false }), contentDefaults);
+});
 
-export async function getServices(): Promise<Service[]> {
-  return services;
-}
-
-export async function getGallery(): Promise<GalleryImage[]> {
-  return gallery;
-}
-
-/** Diapositivas del hero. Las de propiedad toman nombre, zona y precio de la propiedad. */
-export async function getHeroSlides(): Promise<HeroSlide[]> {
-  return heroSlides.map((slide) => {
-    const p = slide.propertySlug ? properties.find((x) => x.slug === slide.propertySlug) : undefined;
-    return p ? { ...slide, detail: `${p.title}, ${p.location} · ${formatPrice(p)}` } : slide;
+export const getBusiness = cache(async (): Promise<Business> => {
+  const payload = await getPayload({ config });
+  return toBusiness(await payload.findGlobal({ slug: "business", overrideAccess: false }), {
+    ...businessDefaults,
+    ...businessDefaults.contact,
+    social: [...businessDefaults.social],
   });
-}
+});
+
+export const getSettings = cache(async (): Promise<SiteSettings> => {
+  const payload = await getPayload({ config });
+  const doc = await payload.findGlobal({ slug: "settings", depth: 1, overrideAccess: false });
+  const logo = toImage(doc.logo);
+  return logo ? { logo } : {};
+});
+
+export const getServices = cache(async (): Promise<Service[]> => {
+  const payload = await getPayload({ config });
+  const { docs } = await payload.find({ collection: "services", where: published, sort: "order", ...all });
+  return docs.map(toService);
+});
+
+export const getGallery = cache(async (): Promise<GalleryImage[]> => {
+  const payload = await getPayload({ config });
+  const { docs } = await payload.find({ collection: "gallery", sort: "order", ...all });
+  return docs.flatMap((d) => toGalleryImage(d) ?? []);
+});
+
+/**
+ * Diapositivas del hero. Las de propiedad toman nombre, zona y precio de la propiedad publicada.
+ * Sin diapositivas, una sola estática para que la portada no quede vacía.
+ */
+export const getHeroSlides = cache(async (): Promise<HeroSlide[]> => {
+  const payload = await getPayload({ config });
+  const [{ docs }, properties] = await Promise.all([
+    payload.find({ collection: "hero-slides", sort: "order", ...all }),
+    getProperties(),
+  ]);
+  const slides = docs.flatMap((d) => {
+    const ref = typeof d.property === "object" ? d.property?.id : d.property;
+    const property = properties.find((p) => p.id === String(ref));
+    return toHeroSlide(d, property, formatPrice) ?? [];
+  });
+  if (slides.length) return slides;
+  const [content, business] = await Promise.all([getContent(), getBusiness()]);
+  return [{ id: "h-inicio", title: business.tagline, image: content.about.image, label: business.shortName, href: "/#servicios" }];
+});

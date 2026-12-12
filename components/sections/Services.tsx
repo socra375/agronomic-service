@@ -17,6 +17,7 @@ export const serviceIcons: Record<ServiceIcon, LucideIcon> = {
 /** Servicios con portafolio de fotos: Jardinería y Diseños Ornamentales. */
 export function Services({ content, services }: { content: Heading; services: Service[] }) {
   const portfolio = services.filter((s) => s.mode === "portafolio");
+  if (!portfolio.length) return null;
 
   return (
     <section id="servicios" aria-labelledby="servicios-titulo" className="py-24 sm:py-32">

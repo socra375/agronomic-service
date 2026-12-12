@@ -1,5 +1,6 @@
 import type { CollectionConfig } from "payload";
 import { publicRead } from "./access";
+import { revalidateHooks } from "./revalidate";
 
 export const Zones: CollectionConfig = {
   slug: "zones",
@@ -7,6 +8,7 @@ export const Zones: CollectionConfig = {
   admin: { useAsTitle: "name", defaultColumns: ["name", "province", "order"] },
   defaultSort: "order",
   access: publicRead,
+  hooks: revalidateHooks,
   fields: [
     { name: "name", label: "Nombre", type: "text", required: true, unique: true },
     { name: "province", label: "Provincia", type: "text" },
