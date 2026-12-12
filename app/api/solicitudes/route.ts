@@ -8,15 +8,25 @@ import { siteConfig } from "@/lib/site-config";
  * Fase 2: además guardará la solicitud en la tabla `leads` de Supabase.
  */
 export async function POST(request: Request) {
+  const text = await request.text();
+  if (text.length > 10_000) {
+    return NextResponse.json({ ok: false, error: "Solicitud demasiado grande." }, { status: 413 });
+  }
   let body: unknown;
   try {
-    body = await request.json();
+    body = JSON.parse(text);
   } catch {
     return NextResponse.json({ ok: false, error: "Solicitud inválida." }, { status: 400 });
   }
 
   // Honeypot: se responde OK para no darle pistas al bot, pero no se procesa.
   if (body && typeof body === "object" && "website" in body && (body as { website?: unknown }).website) {
+    return NextResponse.json({ ok: true });
+  }
+
+  // shortcut: filtro barato contra bots (tiempo medido en el cliente, sin comparar relojes); límite real por IP en la fase 2 con la base de datos.
+  const elapsedMs = (body as { elapsedMs?: unknown } | null)?.elapsedMs;
+  if (typeof elapsedMs === "number" && elapsedMs < 3000) {
     return NextResponse.json({ ok: true });
   }
 
@@ -35,7 +45,7 @@ export async function POST(request: Request) {
 
   const apiKey = process.env.RESEND_API_KEY;
   if (!apiKey) {
-    console.info(`[solicitudes] Nueva solicitud (sin RESEND_API_KEY, no se envió correo):`, lead);
+    console.info("[solicitudes] Nueva solicitud (sin RESEND_API_KEY, no se envió correo):", { servicio: lead.service, source: lead.source });
     return NextResponse.json({ ok: true });
   }
 

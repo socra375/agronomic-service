@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { ComponentProps, ReactNode } from "react";
 
-type Variant = "gold" | "forest" | "outline" | "outline-light" | "ghost";
+type Variant = "gold" | "forest" | "outline" | "outline-light";
 type Size = "md" | "lg";
 
 const base =
@@ -13,7 +13,6 @@ const variants: Record<Variant, string> = {
   forest: "bg-bosque text-marfil hover:bg-bosque-medio",
   outline: "border border-bosque/30 text-bosque hover:border-bosque hover:bg-bosque hover:text-marfil",
   "outline-light": "border border-marfil/50 text-marfil hover:bg-marfil hover:text-bosque",
-  ghost: "text-bosque hover:bg-arena",
 };
 
 const sizes: Record<Size, string> = {

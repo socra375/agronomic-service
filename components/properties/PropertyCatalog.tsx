@@ -3,7 +3,7 @@
 import { ArrowRight, SearchX, SlidersHorizontal, X } from "lucide-react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   countActiveFilters,
   emptyFilters,
@@ -81,6 +81,8 @@ export function CatalogFull({ properties, locations }: CatalogProps) {
   const filters = useMemo(() => parseFilters(searchParams), [searchParams]);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [visible, setVisible] = useState(PAGE_SIZE);
+  const drawerRef = useRef<HTMLDivElement>(null);
+  const openerRef = useRef<HTMLButtonElement>(null);
 
   // replaceState de la History API: actualiza useSearchParams sin pedir nada al servidor.
   const setFilters = useCallback((next: PropertyFilters) => {
@@ -98,11 +100,27 @@ export function CatalogFull({ properties, locations }: CatalogProps) {
   useEffect(() => {
     if (!drawerOpen) return;
     document.body.style.overflow = "hidden";
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setDrawerOpen(false);
+    const opener = openerRef.current;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setDrawerOpen(false);
+      else if (e.key === "Tab" && drawerRef.current) {
+        const focusables = drawerRef.current.querySelectorAll<HTMLElement>("button:not([disabled]):not([tabindex='-1']), select, input");
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
+      }
+    };
     window.addEventListener("keydown", onKey);
     return () => {
       document.body.style.overflow = "";
       window.removeEventListener("keydown", onKey);
+      opener?.focus();
     };
   }, [drawerOpen]);
 
@@ -132,6 +150,7 @@ export function CatalogFull({ properties, locations }: CatalogProps) {
           </p>
           <div className="flex items-center gap-2">
             <button
+              ref={openerRef}
               type="button"
               onClick={() => setDrawerOpen(true)}
               className="inline-flex min-h-11 items-center gap-2 rounded-full border border-arena-borde bg-white px-4 text-sm font-bold text-bosque lg:hidden"
@@ -171,7 +190,7 @@ export function CatalogFull({ properties, locations }: CatalogProps) {
 
       {/* Cajón de filtros (móvil y tablet) */}
       {drawerOpen && (
-        <div className="fixed inset-0 z-[60] lg:hidden" role="dialog" aria-modal="true" aria-label="Filtros">
+        <div ref={drawerRef} className="fixed inset-0 z-[60] lg:hidden" role="dialog" aria-modal="true" aria-label="Filtros">
           <button type="button" className="absolute inset-0 bg-noche/50" onClick={() => setDrawerOpen(false)} aria-label="Cerrar filtros" tabIndex={-1} />
           <div className="absolute inset-x-0 bottom-0 flex max-h-[88dvh] flex-col rounded-t-[1.75rem] bg-marfil shadow-2xl">
             <div className="flex items-center justify-between border-b border-arena-borde px-5 py-4">

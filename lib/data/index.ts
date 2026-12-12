@@ -13,10 +13,6 @@ export async function getProperties(): Promise<Property[]> {
   return properties;
 }
 
-export async function getFeaturedProperties(limit = 6): Promise<Property[]> {
-  return properties.filter((p) => p.featured).slice(0, limit);
-}
-
 export async function getPropertyBySlug(slug: string): Promise<Property | null> {
   return properties.find((p) => p.slug === slug) ?? null;
 }

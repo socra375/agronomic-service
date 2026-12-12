@@ -30,7 +30,7 @@ El sitio queda disponible en http://localhost:3000. Funciona **sin configurar na
 | `npm run build` y `npm start` | Compilación y servidor de producción |
 | `npm run lint` | ESLint |
 | `npm run typecheck` | Comprobación de tipos de TypeScript |
-| `npm test` | Pruebas de la lógica de filtros (vitest) |
+| `npm test` | Pruebas (vitest): filtros, validación del formulario, WhatsApp y API de solicitudes |
 
 ## Revisión automática (CI)
 
@@ -50,7 +50,7 @@ components/
   layout/      Header, Footer, MapEmbed (OpenStreetMap, sin API key)
   sections/    Hero, Services, ConsultSection, ExploreByZone, Gallery, About, CtaBand, RequestSection, RequestForm
   properties/  PropertyCard, PropertyCatalog (variantes compacta y completa), FilterControls, PropertyGallery
-  ui/          Button, SectionHeading, Logo, Lightbox, SmartImage, Reveal, SocialIcon
+  ui/          Button, SectionHeading, Logo, Lightbox, SmartImage, SocialIcon
 lib/
   site-config.ts   ⚠️ Datos de la empresa (teléfono, correo, dirección, redes): REEMPLAZAR
   sample-data.ts   Propiedades, zonas, servicios y galería de ejemplo
@@ -58,7 +58,7 @@ lib/
   filters.ts       Búsqueda, filtros, orden y sincronización con la URL (funciones puras y probadas)
   lead-schema.ts   Validación del formulario, compartida entre cliente y servidor
   seo.ts · format.ts · normalize.ts · types.ts
-tests/filters.test.ts
+tests/  filters, lead-schema, whatsapp y solicitudes (.test.ts)
 ```
 
 ## Diseño
@@ -115,10 +115,10 @@ La galería tiene solo dos categorías con imágenes: **jardines** y **propiedad
 
 ## Formulario de solicitud
 
-`POST /api/solicitudes` valida los datos e ignora las solicitudes de bots (campo honeypot).
+`POST /api/solicitudes` valida los datos e ignora las solicitudes de bots (campo honeypot y envíos en menos de 3 s) y rechaza cuerpos de más de 10 000 caracteres (413).
 
 - **Con** `RESEND_API_KEY`: envía un correo a `LEADS_NOTIFY_TO`. El dominio remitente de `LEADS_NOTIFY_FROM` debe estar verificado en Resend.
-- **Sin** `RESEND_API_KEY`: registra la solicitud en la consola del servidor.
+- **Sin** `RESEND_API_KEY`: registra en la consola solo el servicio y el origen; los logs no guardan datos personales.
 
 > ⚠️ En la fase 1 las solicitudes **no se guardan** en ninguna base de datos. Si se publica el sitio sin configurar Resend, las solicitudes se pierden. Configura Resend antes de publicar.
 
