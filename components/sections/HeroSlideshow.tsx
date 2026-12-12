@@ -109,7 +109,7 @@ export function HeroSlideshow({ slides, children }: { slides: HeroSlide[]; child
         <div className="absolute inset-0 bg-gradient-to-r from-noche/55 via-noche/10 to-transparent" aria-hidden />
       </div>
 
-      <div className="container-site flex flex-1 flex-col justify-end pb-8 pt-32 sm:pb-12">
+      <div className="container-site flex flex-1 flex-col justify-end pb-24 pt-32">
         {/* Título que cambia con cada foto */}
         <p className="hs-stage max-w-[68rem] font-serif text-[2.75rem] leading-[1.02] text-marfil sm:text-6xl lg:text-[5.5rem]" aria-live={paused ? "polite" : "off"}>
           {previous && changed && <AnimatedTitle key={`out-${previous.id}-${index}`} text={previous.title} state="out" />}

@@ -37,11 +37,22 @@ describe("filterProperties", () => {
   });
 
   it("aplica el rango de precio con los límites incluidos", () => {
-    const result = filterProperties(properties, f({ minPrice: 295_000, maxPrice: 485_000 }));
+    const result = filterProperties(properties, f({ minPrice: 17_850_000, maxPrice: 29_300_000 }));
     expect(result.length).toBeGreaterThan(0);
-    expect(result.every((p) => p.price >= 295_000 && p.price <= 485_000)).toBe(true);
+    expect(result.every((p) => p.price >= 17_850_000 && p.price <= 29_300_000)).toBe(true);
     expect(slugs(result)).toContain("finca-el-mirador-jarabacoa");
     expect(slugs(result)).toContain("villa-palmeras-punta-cana");
+  });
+
+  it("un precio sin operación se interpreta como de venta", () => {
+    const result = filterProperties(properties, f({ maxPrice: 300_000 }));
+    expect(slugs(result)).not.toContain("apartamento-vista-bahia-samana");
+    expect(result.every((p) => p.operation === "venta")).toBe(true);
+  });
+
+  it("filtra alquileres por precio mensual", () => {
+    const result = filterProperties(properties, f({ operation: "alquiler", maxPrice: 150_000 }));
+    expect(slugs(result).sort()).toEqual(["apartamento-piantini-santo-domingo", "apartamento-vista-bahia-samana"]);
   });
 
   it("combina tipo, operación, habitaciones y características", () => {
@@ -84,6 +95,10 @@ describe("URL", () => {
   it("descarta los valores inválidos", () => {
     const parsed = parseFilters(new URLSearchParams("tipo=castillo&min=abc&car=piscina,helipuerto&orden=x"));
     expect(parsed).toEqual(f({ features: ["piscina"] }));
+  });
+
+  it("un precio sin operación en la URL se lee como venta", () => {
+    expect(parseFilters(new URLSearchParams("max=20000000")).operation).toBe("venta");
   });
 
   it("sin filtros la URL queda vacía", () => {

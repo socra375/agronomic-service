@@ -1,10 +1,10 @@
-# Agronómic Services, S. A. · Sitio web
+# Agronomic Service, S.A. · Sitio web
 
 Sitio web de una empresa dominicana de **diseño de jardines y bienes raíces**. Está hecho con Next.js 15 (App Router), Tailwind CSS 4 y TypeScript.
 
 > **Fase 1 (este repositorio):** la parte pública que ven los clientes, con secciones, catálogo con buscador y filtros, ficha de cada propiedad, galería con lightbox, formulario de solicitud, SEO y diseño responsive.
 > **Fase 2:** Supabase, login y panel de administración para cargar propiedades y fotos.
-> **Fase 3:** chat interno (Supabase Realtime) y WhatsApp.
+> **Contacto:** por WhatsApp (número pendiente en `siteConfig.whatsapp`) y por el formulario de solicitud.
 
 ## Ejecutar en local
 
@@ -41,7 +41,7 @@ El sitio queda disponible en http://localhost:3000. Funciona **sin configurar na
 ```
 app/
   layout.tsx                  Fuentes, metadatos, JSON-LD de la empresa, header y footer
-  page.tsx                    Portada: Hero · Servicios · Asesoría (chat) · Catálogo · Zonas · Galería · Nosotros · CTA · Solicitar/Contacto
+  page.tsx                    Portada: Hero · Servicios · Asesoría (WhatsApp) · Catálogo · Zonas · Galería · Quiénes somos · CTA · Solicitar/Contacto
   propiedades/page.tsx        Catálogo completo: barra lateral de filtros, cajón en móvil y estado en la URL
   propiedades/[slug]/page.tsx Ficha: fotos con lightbox, datos, características, mapa, formulario y similares
   api/solicitudes/route.ts    POST del formulario: valida con zod, filtra bots con honeypot y avisa por correo con Resend
@@ -49,7 +49,6 @@ app/
 components/
   layout/      Header, Footer, MapEmbed (OpenStreetMap, sin API key)
   sections/    Hero, Services, ConsultSection, ExploreByZone, Gallery, About, CtaBand, RequestSection, RequestForm
-  chat/        ConsultChat (apartado de chat de los servicios de consulta)
   properties/  PropertyCard, PropertyCatalog (variantes compacta y completa), FilterControls, PropertyGallery
   ui/          Button, SectionHeading, Logo, Lightbox, SmartImage, Reveal, SocialIcon
 lib/
@@ -106,13 +105,13 @@ Son los servicios de la tarjeta del cliente, divididos según si se muestran con
 | --- | --- | --- |
 | Jardinería | `portafolio` | Tarjeta con foto en «Servicios» y fotos en la galería («Jardines») |
 | Diseños Ornamentales | `portafolio` | Tarjeta con foto en «Servicios» y fotos en la galería («Jardines») |
-| Mantenimiento | `consulta` | Apartado de chat «Asesoría por chat» (`#asesoria`) |
-| Supervisión | `consulta` | Apartado de chat |
-| Asesoría Técnica | `consulta` | Apartado de chat |
+| Mantenimiento | `consulta` | Sección «Asesoría por WhatsApp» (`#asesoria`) |
+| Supervisión | `consulta` | Enlace a WhatsApp |
+| Asesoría Técnica | `consulta` | Enlace a WhatsApp |
 
 La galería tiene solo dos categorías con imágenes: **jardines** y **propiedades**. En la fase 2 el administrador subirá las fotos a una de las dos. Las descripciones de los servicios son propuestas y hay que validarlas con el cliente.
 
-**El apartado de chat en la fase 1** es una interfaz conversacional: el cliente elige el servicio, escribe su consulta y deja nombre y teléfono (el correo es opcional). La consulta se envía a `/api/solicitudes` con `channel: "chat"` y llega por correo. En la fase 3 el mismo componente pasará a Supabase Realtime para responder en vivo.
+**WhatsApp:** el botón flotante y las consultas de servicios abren `wa.me` con un mensaje listo. Falta el número en `siteConfig.whatsapp`; mientras esté vacío WhatsApp abre el selector de contacto. Los textos del negocio están en `lib/content.ts`.
 
 ## Formulario de solicitud
 
@@ -135,9 +134,7 @@ La galería tiene solo dos categorías con imágenes: **jardines** y **propiedad
 - [ ] Logo real del cliente en `components/ui/Logo.tsx` (hoy es un logotipo tipográfico provisional).
 - [ ] Fotos: las de `lib/sample-data.ts` son de Unsplash y de ejemplo. Si una no carga, `SmartImage` muestra un marcador con los colores de la marca.
 - [ ] Propiedades y precios reales (los actuales son ficticios). En la fase 2 se cargarán desde el panel.
-- [ ] **Confirmar el nombre de la empresa:** la tarjeta dice «Servicios Agronómicos, S.A»; el sitio usa «Agronómic Services, S. A.» (`lib/site-config.ts` y `components/ui/Logo.tsx`).
 
 ## Preparado para las siguientes fases
 
 - **Fase 2:** reemplazar el interior de las funciones de `lib/data/index.ts` por consultas a Supabase. Los tipos de `lib/types.ts` ya reflejan las futuras tablas, y los componentes no cambian. La API de solicitudes guardará además en la tabla `leads`. `robots.ts` ya excluye `/admin`.
-- **Fase 3:** la esquina inferior derecha queda libre para el botón flotante de WhatsApp y el chat.

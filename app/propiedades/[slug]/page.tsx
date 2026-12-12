@@ -12,6 +12,8 @@ import { formatArea, formatPrice } from "@/lib/format";
 import { extraServiceOptions } from "@/lib/lead-schema";
 import { jsonLdScript, propertyJsonLd } from "@/lib/seo";
 import { siteConfig } from "@/lib/site-config";
+import { waLink } from "@/lib/whatsapp";
+import { buttonClasses } from "@/components/ui/Button";
 
 type Params = { slug: string };
 
@@ -179,6 +181,14 @@ export default async function PropertyPage({ params }: { params: Promise<Params>
                     {siteConfig.contact.phone}
                   </a>
                 </p>
+                <a
+                  href={waLink(`Hola, me interesa «${p.title}» (${p.location}). ¿Podrían darme más información?`)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={buttonClasses({ variant: "outline-light", className: "mt-4 w-full" })}
+                >
+                  Consultar por WhatsApp
+                </a>
               </div>
               <div className="[&>form]:rounded-t-none">
                 <RequestForm

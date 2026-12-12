@@ -1,22 +1,18 @@
 import { ArrowUpRight } from "lucide-react";
 import Link from "next/link";
 import type { ZoneWithCount } from "@/lib/data";
+import type { Heading } from "@/lib/types";
 import { SectionHeading } from "../ui/SectionHeading";
 import { SmartImage } from "../ui/SmartImage";
 
 /** Tarjetas de destino al estilo resort. Cada una abre el catálogo ya filtrado por zona. */
-export function ExploreByZone({ zones }: { zones: ZoneWithCount[] }) {
+export function ExploreByZone({ content, zones }: { content: Heading; zones: ZoneWithCount[] }) {
   const visible = zones.filter((z) => z.count > 0).slice(0, 6);
   return (
     <section aria-labelledby="zonas-titulo" className="bg-arena py-24 sm:py-32">
       <div className="container-site">
         <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
-          <SectionHeading
-            id="zonas-titulo"
-            eyebrow="Explora por zona"
-            title="Propiedades por zona"
-            intro="Elige una zona y te mostramos las propiedades disponibles allí."
-          />
+          <SectionHeading id="zonas-titulo" {...content} />
           <Link href="/propiedades" className="group inline-flex items-center gap-2 font-bold text-bosque">
             Ver todas las propiedades
             <ArrowUpRight className="h-4 w-4 transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5" aria-hidden />

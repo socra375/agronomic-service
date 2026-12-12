@@ -14,8 +14,8 @@ export function Logo({ tone = "dark", className = "" }: { tone?: "dark" | "light
         <path d="M20 19c0-5 3.5-8.5 8.5-8.5 0 5-3.5 8.5-8.5 8.5Z" className="fill-dorado" />
       </svg>
       <span className="flex flex-col leading-none">
-        <span className={`font-serif text-[1.45rem] font-semibold tracking-[0.01em] ${main}`}>Agronómic</span>
-        <span className={`mt-1 whitespace-nowrap text-[0.6rem] font-bold uppercase tracking-[0.32em] ${sub}`}>Services, S. A.</span>
+        <span className={`font-serif text-[1.45rem] font-semibold tracking-[0.01em] ${main}`}>Agronomic</span>
+        <span className={`mt-1 whitespace-nowrap text-[0.6rem] font-bold uppercase tracking-[0.32em] ${sub}`}>Service, S.A.</span>
       </span>
     </span>
   );

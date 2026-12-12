@@ -2,7 +2,7 @@
   "name": "agronomic-services-web",
   "version": "0.1.0",
   "private": true,
-  "description": "Sitio web de Agronómic Services, S. A. — diseño de jardines y bienes raíces en República Dominicana.",
+  "description": "Sitio web de Agronomic Service, S.A. — diseño de jardines y bienes raíces en República Dominicana.",
   "scripts": {
     "dev": "next dev",
     "build": "next build",

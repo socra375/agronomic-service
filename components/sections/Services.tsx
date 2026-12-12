@@ -1,5 +1,6 @@
 import { ArrowUpRight, ClipboardCheck, Flower2, Lightbulb, Sprout, Trees, type LucideIcon } from "lucide-react";
 import Link from "next/link";
+import type { Heading } from "@/lib/types";
 import type { Service, ServiceIcon } from "@/lib/types";
 import { ButtonLink } from "../ui/Button";
 import { SectionHeading } from "../ui/SectionHeading";
@@ -14,19 +15,14 @@ export const serviceIcons: Record<ServiceIcon, LucideIcon> = {
 };
 
 /** Servicios con portafolio de fotos: Jardinería y Diseños Ornamentales. */
-export function Services({ services }: { services: Service[] }) {
+export function Services({ content, services }: { content: Heading; services: Service[] }) {
   const portfolio = services.filter((s) => s.mode === "portafolio");
 
   return (
     <section id="servicios" aria-labelledby="servicios-titulo" className="py-24 sm:py-32">
       <div className="container-site">
         <div className="flex flex-col justify-between gap-8 lg:flex-row lg:items-end">
-          <SectionHeading
-            id="servicios-titulo"
-            eyebrow="Nuestros servicios"
-            title="Jardinería y diseños ornamentales"
-            intro="Creamos, diseñamos y cuidamos espacios verdes que suben el valor de tu propiedad y se adaptan al clima del Caribe."
-          />
+          <SectionHeading id="servicios-titulo" {...content} />
           <ButtonLink href="/#galeria" variant="outline" size="lg" className="self-start lg:self-auto">
             Ver proyectos realizados
           </ButtonLink>

@@ -1,10 +1,11 @@
 import { Clock, Mail, MapPin, Phone } from "lucide-react";
 import { siteConfig } from "@/lib/site-config";
+import type { Heading } from "@/lib/types";
 import { SectionHeading } from "../ui/SectionHeading";
 import { RequestForm } from "./RequestForm";
 
 /** Sección «Solicitar» + «Contacto» de la portada. */
-export function RequestSection({ serviceOptions }: { serviceOptions: string[] }) {
+export function RequestSection({ content, serviceOptions }: { content: Heading; serviceOptions: string[] }) {
   const { contact } = siteConfig;
   const items = [
     { icon: Phone, label: "Teléfono", value: contact.phone, href: contact.phoneHref },
@@ -17,12 +18,7 @@ export function RequestSection({ serviceOptions }: { serviceOptions: string[] })
     <section id="solicitar" aria-labelledby="solicitar-titulo" className="bg-arena py-24 sm:py-32">
       <div className="container-site grid gap-14 lg:grid-cols-12 lg:gap-16">
         <div className="lg:col-span-5">
-          <SectionHeading
-            id="solicitar-titulo"
-            eyebrow="Contacto"
-            title="Solicitud de servicio"
-            intro="Déjanos tus datos y te contactamos para coordinar una visita, enviarte una propuesta o mostrarte propiedades."
-          />
+          <SectionHeading id="solicitar-titulo" {...content} />
           <ul id="contacto" className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-1" aria-label="Datos de contacto">
             {items.map((it) => (
               <li key={it.label} className="flex gap-4">

@@ -222,7 +222,7 @@ export function CatalogCompact({ properties, locations }: CatalogProps) {
           <SearchBox value={filters.q} onChange={(q) => onChange({ q })} id="buscar-portada" className="md:col-span-2 xl:col-span-1" />
           <LocationSelect id="portada-loc" value={filters.location} locations={locations} onChange={(location) => onChange({ location })} />
           <TypeSelect id="portada-tipo" value={filters.type} onChange={(type) => onChange({ type })} />
-          <PriceSelect id="portada-max" kind="max" value={filters.maxPrice} onChange={(maxPrice) => onChange({ maxPrice })} />
+          <PriceSelect id="portada-max" kind="max" operation={filters.operation} value={filters.maxPrice} onChange={(maxPrice) => onChange({ maxPrice, operation: filters.operation || (maxPrice != null ? "venta" : "") })} />
           <ButtonLink href={`/propiedades${qs ? `?${qs}` : ""}`} variant="outline" className="!min-h-12">
             <SlidersHorizontal className="h-4 w-4" aria-hidden />
             Más filtros
@@ -230,7 +230,7 @@ export function CatalogCompact({ properties, locations }: CatalogProps) {
         </div>
         <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
           <div className="w-full sm:w-72">
-            <OperationToggle value={filters.operation} onChange={(operation) => onChange({ operation })} />
+            <OperationToggle value={filters.operation} onChange={(operation) => onChange({ operation, minPrice: null, maxPrice: null })} />
           </div>
           <p className="text-sm font-semibold text-tinta" aria-live="polite">
             {resultsLabel(results.length)}

@@ -16,6 +16,13 @@ export type FeatureKey =
   | "terraza"
   | "cerca-playa";
 
+/** Textos de cabecera de una sección (ver `lib/content.ts`). */
+export interface Heading {
+  eyebrow: string;
+  title: string;
+  intro: string;
+}
+
 export interface PropertyImage {
   src: string;
   alt: string;
@@ -28,7 +35,6 @@ export interface Property {
   summary: string;
   description: string[];
   price: number;
-  currency: "USD" | "DOP";
   operation: Operation;
   type: PropertyType;
   /** Zona. Coincide con `Zone.name`. */
@@ -74,7 +80,7 @@ export type ServiceIcon = "trees" | "flower" | "sprout" | "clipboard" | "lightbu
 /**
  * - "portafolio": servicios que se muestran con fotos (jardines). En la fase 2 el admin
  *   sube imágenes a la galería en la categoría «jardines».
- * - "consulta": servicios sin portafolio visual; se atienden en el apartado de chat.
+ * - "consulta": servicios sin portafolio visual; se atienden por WhatsApp.
  */
 export type ServiceMode = "portafolio" | "consulta";
 
