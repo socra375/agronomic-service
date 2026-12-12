@@ -106,12 +106,3 @@ export interface GalleryImage {
   /** Forma en la cuadrícula. */
   shape?: "tall" | "wide" | "square";
 }
-
-export interface Lead {
-  name: string;
-  phone: string;
-  email: string;
-  service: string;
-  message: string;
-  source?: string;
-}

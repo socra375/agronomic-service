@@ -39,7 +39,7 @@ export function About({
           <div className="relative aspect-[5/6] overflow-hidden rounded-[2rem] bg-arena sm:aspect-[4/3] lg:aspect-[5/6]">
             <SmartImage src={content.image.src} alt={content.image.alt} fill sizes="(min-width: 1024px) 45vw, 100vw" className="object-cover" />
           </div>
-          <dl className="relative -mt-16 mx-4 grid grid-cols-2 gap-px overflow-hidden rounded-2xl bg-arena-borde shadow-[0_30px_60px_-30px_rgb(31_58_43_/_0.5)] sm:mx-8 sm:grid-cols-4 lg:-ml-12 lg:mr-8 lg:grid-cols-2">
+          <dl className="relative -mt-16 mx-4 grid grid-cols-1 gap-px overflow-hidden rounded-2xl bg-arena-borde shadow-[0_30px_60px_-30px_rgb(31_58_43_/_0.5)] sm:mx-8 sm:grid-cols-3 lg:-ml-12 lg:mr-8">
             {stats.map((s) => (
               <div key={s.label} className="bg-papel p-5 sm:p-6">
                 <dt className="text-xs font-bold uppercase tracking-[0.14em] text-gris">{s.label}</dt>

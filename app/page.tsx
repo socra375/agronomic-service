@@ -26,9 +26,8 @@ export default async function HomePage() {
   // Cifras calculadas a partir de los datos, no inventadas.
   const stats = [
     { value: String(properties.length), label: "Propiedades" },
-    { value: String(locations.length), label: "Zonas del país" },
+    { value: String(locations.length), label: "Zonas con propiedades" },
     { value: String(services.length), label: "Servicios" },
-    { value: "RD", label: "Empresa dominicana" },
   ];
 
   return (

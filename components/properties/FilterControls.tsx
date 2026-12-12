@@ -115,14 +115,28 @@ function Chip({
 
 export function OperationToggle({ value, onChange }: { value: Operation | ""; onChange: (v: Operation | "") => void }) {
   const options: [Operation | "", string][] = [["", "Todas"], ...(Object.entries(operationLabels) as [Operation, string][])];
+  const refs = useRef<(HTMLButtonElement | null)[]>([]);
+  const onKey = (e: React.KeyboardEvent, i: number) => {
+    const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
+    if (!step) return;
+    e.preventDefault();
+    const n = (i + step + options.length) % options.length;
+    onChange(options[n][0]);
+    refs.current[n]?.focus();
+  };
   return (
     <div role="radiogroup" aria-label="Operación" className="inline-flex w-full rounded-full border border-arena-borde bg-white p-1">
-      {options.map(([v, label]) => (
+      {options.map(([v, label], i) => (
         <button
           key={label}
+          ref={(el) => {
+            refs.current[i] = el;
+          }}
           type="button"
           role="radio"
           aria-checked={value === v}
+          tabIndex={value === v ? 0 : -1}
+          onKeyDown={(e) => onKey(e, i)}
           onClick={() => onChange(v)}
           className={`min-h-10 flex-1 rounded-full px-4 text-sm font-bold transition ${
             value === v ? "bg-bosque text-marfil" : "text-tinta hover:text-bosque"

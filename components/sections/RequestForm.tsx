@@ -1,7 +1,7 @@
 "use client";
 
 import { CheckCircle2, Loader2, Send } from "lucide-react";
-import { useId, useState, type FormEvent } from "react";
+import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 import { leadSchema, type LeadFieldErrors, type LeadInput } from "@/lib/lead-schema";
 import { Button } from "../ui/Button";
 
@@ -18,6 +18,10 @@ interface Props {
 
 export function RequestForm({ serviceOptions, defaultService = "", defaultMessage = "", source, compact = false }: Props) {
   const uid = useId();
+  const startedAt = useRef(0);
+  useEffect(() => {
+    startedAt.current = Date.now();
+  }, []);
   const [status, setStatus] = useState<Status>("idle");
   const [errors, setErrors] = useState<LeadFieldErrors>({});
   const [formError, setFormError] = useState("");
@@ -56,7 +60,7 @@ export function RequestForm({ serviceOptions, defaultService = "", defaultMessag
       const res = await fetch("/api/solicitudes", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
+        body: JSON.stringify({ ...payload, elapsedMs: Date.now() - startedAt.current }),
       });
       const json = (await res.json()) as { ok: boolean; error?: string; fieldErrors?: LeadFieldErrors };
       if (!res.ok || !json.ok) {
