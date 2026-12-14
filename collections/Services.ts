@@ -14,7 +14,12 @@ const icons = {
 export const Services: CollectionConfig = {
   slug: "services",
   labels: { singular: "Servicio", plural: "Servicios" },
-  admin: { useAsTitle: "title", defaultColumns: ["title", "mode", "order", "_status"] },
+  admin: {
+    group: "Contenido del sitio",
+    useAsTitle: "title",
+    description: "Lo que ofreces. Despublicar oculta el servicio del sitio.",
+    defaultColumns: ["title", "mode", "order", "_status", "updatedAt"],
+  },
   defaultSort: "order",
   versions: { drafts: true },
   access: draftRead,
@@ -22,18 +27,21 @@ export const Services: CollectionConfig = {
   fields: [
     { name: "title", label: "Título", type: "text", required: true },
     { name: "description", label: "Descripción", type: "textarea" },
-    { name: "icon", label: "Icono", type: "select", options: options(icons) },
+    { name: "icon", label: "Icono", type: "select", options: options(icons), admin: { description: "Dibujo que acompaña al servicio en el sitio." } },
     {
       name: "mode",
       label: "Modalidad",
       type: "select",
+      admin: { description: "Portafolio: se muestra con foto y botón de solicitud. Consulta: se atiende por WhatsApp." },
       options: [
         { value: "portafolio", label: "Portafolio (con fotos)" },
         { value: "consulta", label: "Consulta (por WhatsApp)" },
       ],
     },
-    { name: "includes", label: "Incluye", type: "array", fields: [{ name: "text", label: "Texto", type: "text", required: true }] },
-    { name: "image", label: "Imagen de portada", type: "upload", relationTo: "media" },
-    { name: "order", label: "Orden", type: "number", defaultValue: 0 },
+    { name: "includes", label: "Incluye", type: "array", admin: { description: "Lista corta de lo que incluye el servicio." }, fields: [{ name: "text", label: "Texto", type: "text", required: true }] },
+    { name: "image", label: "Imagen de portada", type: "upload", relationTo: "media", admin: { description: "Solo se usa en los servicios de modalidad Portafolio." } },
+    { name: "priceFrom", label: "Precio desde", type: "number", min: 0, admin: { description: "En pesos dominicanos. Déjalo vacío si no quieres mostrar precio." } },
+    { name: "priceNote", label: "Nota del precio", type: "text", admin: { description: "Texto corto, por ejemplo «por visita» o «por m²»." } },
+    { name: "order", label: "Orden", type: "number", defaultValue: 0, admin: { description: "Número más bajo = aparece primero." } },
   ],
 };

@@ -8,6 +8,7 @@ import { cache } from "react";
 import { getPayload } from "payload";
 import { content as contentDefaults } from "../content";
 import { formatPrice } from "../format";
+import { isListed } from "../filters";
 import { normalize } from "../normalize";
 import { businessDefaults } from "../site-config";
 import type { Business, GalleryImage, HeroSlide, Property, Service, SiteSettings, Zone } from "../types";
@@ -22,13 +23,16 @@ export const getProperties = cache(async (): Promise<Property[]> => {
   return docs.map(toProperty);
 });
 
+/** Lo que se ve en el catálogo y la portada: sin vendidas ni alquiladas. */
+export const getListedProperties = async (): Promise<Property[]> => (await getProperties()).filter(isListed);
+
 export async function getPropertyBySlug(slug: string): Promise<Property | null> {
   return (await getProperties()).find((p) => p.slug === slug) ?? null;
 }
 
 /** Propiedades parecidas: misma zona o mismo tipo, sin repetir la actual. */
 export async function getSimilarProperties(property: Property, limit = 3): Promise<Property[]> {
-  return (await getProperties())
+  return (await getListedProperties())
     .filter((p) => p.id !== property.id && (p.location === property.location || p.type === property.type))
     .slice(0, limit);
 }
@@ -41,7 +45,7 @@ export const getZones = cache(async (): Promise<ZoneWithCount[]> => {
   const payload = await getPayload({ config });
   const [{ docs }, properties] = await Promise.all([
     payload.find({ collection: "zones", sort: "order", ...all }),
-    getProperties(),
+    getListedProperties(),
   ]);
   return docs.map(toZone).map((z) => ({
     ...z,
@@ -95,6 +99,8 @@ export const getHeroSlides = cache(async (): Promise<HeroSlide[]> => {
   const slides = docs.flatMap((d) => {
     const ref = typeof d.property === "object" ? d.property?.id : d.property;
     const property = properties.find((p) => p.id === String(ref));
+    // Una diapositiva de una propiedad vendida o alquilada no se muestra en la portada.
+    if (property && !isListed(property)) return [];
     return toHeroSlide(d, property, formatPrice) ?? [];
   });
   if (slides.length) return slides;

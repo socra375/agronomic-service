@@ -1,6 +1,6 @@
 import { Bath, BedDouble, MapPin, Maximize } from "lucide-react";
 import Link from "next/link";
-import { operationLabels, propertyTypeLabels } from "@/lib/filters";
+import { availabilityLabels, operationLabels, propertyTypeLabels } from "@/lib/filters";
 import { formatArea, formatPrice } from "@/lib/format";
 import type { Property } from "@/lib/types";
 import { SmartImage } from "../ui/SmartImage";
@@ -27,6 +27,11 @@ export function PropertyCard({ property, priority = false }: { property: Propert
           <span className="rounded-full bg-marfil/95 px-3 py-1 text-[0.6875rem] font-bold uppercase tracking-[0.14em] text-bosque">
             {operationLabels[p.operation]}
           </span>
+          {p.availability !== "disponible" && (
+            <span className="rounded-full bg-bosque px-3 py-1 text-[0.6875rem] font-bold uppercase tracking-[0.14em] text-marfil">
+              {availabilityLabels[p.availability]}
+            </span>
+          )}
           {p.featured && (
             <span className="rounded-full bg-dorado px-3 py-1 text-[0.6875rem] font-bold uppercase tracking-[0.14em] text-noche">
               Destacada

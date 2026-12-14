@@ -36,6 +36,7 @@ const cta = { eyebrow: c.cta.eyebrow, title: c.cta.title };
 export const PageContent: GlobalConfig = {
   slug: "page-content",
   label: "Textos de las páginas",
+  admin: { group: "Ajustes" },
   access: { read: () => true, update: ({ req }) => Boolean(req.user) },
   fields: [
     section("hero", "Inicio (portada)", c.hero),

@@ -8,14 +8,15 @@ import { Hero } from "@/components/sections/Hero";
 import { RequestSection } from "@/components/sections/RequestSection";
 import { Services } from "@/components/sections/Services";
 import { SectionHeading } from "@/components/ui/SectionHeading";
-import { getContent, getGallery, getHeroSlides, getProperties, getServices, getZones } from "@/lib/data";
+import { getContent, getGallery, getHeroSlides, getListedProperties, getServices, getZones } from "@/lib/data";
+import { homeGallery } from "@/lib/data/map";
 import { extraServiceOptions } from "@/lib/lead-schema";
 
 export default async function HomePage() {
   const [properties, services, gallery, zones, heroSlides, content] = await Promise.all([
-    getProperties(),
+    getListedProperties(),
     getServices(),
-    getGallery(),
+    getGallery().then(homeGallery),
     getZones(),
     getHeroSlides(),
     getContent(),

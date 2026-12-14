@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { content } from "@/lib/content";
-import { toBusiness, toContent, toGalleryImage, toHeroSlide, toParagraphs, toProperty, toService, toZone } from "@/lib/data/map";
+import { homeGallery, toBusiness, toContent, toGalleryImage, toHeroSlide, toParagraphs, toProperty, toService, toZone } from "@/lib/data/map";
+import { formatServicePrice } from "@/lib/format";
+import { isListed } from "@/lib/filters";
 import { businessDefaults } from "@/lib/site-config";
 import type { Media, Property as PropertyDoc } from "@/payload-types";
 
@@ -114,5 +116,35 @@ describe("toContent", () => {
     expect(merged.about.image).toEqual({ src: "/api/cms/media/file/8.jpg", alt: "Nosotros" });
     expect(merged.about.title).toBe(content.about.title);
     expect(merged.cta.image).toEqual(content.cta.image);
+  });
+});
+
+describe("disponibilidad, precio de servicio y galería destacada", () => {
+  it("la propiedad es «disponible» por defecto y respeta el valor guardado", () => {
+    expect(toProperty(doc()).availability).toBe("disponible");
+    expect(toProperty(doc({ availability: "vendida" })).availability).toBe("vendida");
+  });
+
+  it("solo las vendidas y alquiladas salen del catálogo", () => {
+    expect(["disponible", "reservada", "vendida", "alquilada"].map((availability) => isListed({ availability } as never))).toEqual([true, true, false, false]);
+  });
+
+  it("servicio con y sin precio", () => {
+    const base = { id: 2, title: "Jardinería", updatedAt: "", createdAt: "" };
+    const s = toService({ ...base, priceFrom: 1500, priceNote: " por visita " });
+    expect(s).toMatchObject({ priceFrom: 1500, priceNote: "por visita" });
+    expect(formatServicePrice(s)).toMatch(/^Desde RD\$\s?1,500 por visita$/);
+    const none = toService(base);
+    expect(none.priceFrom).toBeUndefined();
+    expect(formatServicePrice(none)).toBe("");
+  });
+
+  it("galería: featured y selección de la portada", () => {
+    const base = { id: 1, category: "jardines" as const, image: media(1), updatedAt: "", createdAt: "" };
+    const a = toGalleryImage(base)!;
+    const b = toGalleryImage({ ...base, id: 2, featured: true })!;
+    expect([a.featured, b.featured]).toEqual([false, true]);
+    expect(homeGallery([a, b])).toEqual([b]);
+    expect(homeGallery([a])).toEqual([a]);
   });
 });

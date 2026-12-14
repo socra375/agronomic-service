@@ -7,7 +7,7 @@ import { PropertyCard } from "@/components/properties/PropertyCard";
 import { PropertyGallery } from "@/components/properties/PropertyGallery";
 import { RequestForm } from "@/components/sections/RequestForm";
 import { getBusiness, getProperties, getPropertyBySlug, getServices, getSimilarProperties } from "@/lib/data";
-import { featureLabels, operationLabels, propertyTypeLabels } from "@/lib/filters";
+import { availabilityLabels, featureLabels, isListed, operationLabels, propertyTypeLabels } from "@/lib/filters";
 import { formatArea, formatPrice } from "@/lib/format";
 import { extraServiceOptions } from "@/lib/lead-schema";
 import { jsonLdScript, propertyJsonLd } from "@/lib/seo";
@@ -33,6 +33,8 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
     title,
     description: `${p.summary} ${formatPrice(p)}.`,
     alternates: { canonical: `/propiedades/${p.slug}` },
+    // Vendidas y alquiladas siguen abiertas por su dirección, pero fuera de Google.
+    ...(!isListed(p) && { robots: { index: false, follow: true } }),
     openGraph: {
       title,
       description: p.summary,
@@ -96,6 +98,11 @@ export default async function PropertyPage({ params }: { params: Promise<Params>
               <span className="rounded-full bg-bosque px-3 py-1 text-[0.6875rem] font-bold uppercase tracking-[0.14em] text-marfil">
                 {operationLabels[p.operation]}
               </span>
+              {p.availability !== "disponible" && (
+                <span className="rounded-full bg-dorado px-3 py-1 text-[0.6875rem] font-bold uppercase tracking-[0.14em] text-noche">
+                  {availabilityLabels[p.availability]}
+                </span>
+              )}
               <span className="rounded-full bg-arena px-3 py-1 text-[0.6875rem] font-bold uppercase tracking-[0.14em] text-bosque">
                 {propertyTypeLabels[p.type]}
               </span>
@@ -171,7 +178,26 @@ export default async function PropertyPage({ params }: { params: Promise<Params>
           </div>
 
           <aside className="lg:col-span-5 xl:col-span-4" aria-labelledby="solicitar-info">
+            {!isListed(p) ? (
+              <div className="rounded-[1.5rem] bg-papel p-6 ring-1 ring-arena-borde lg:sticky lg:top-28">
+                <h2 id="solicitar-info" className="text-3xl">
+                  Esta propiedad ya no está disponible
+                </h2>
+                <Link
+                  href={similar.length > 0 ? "#similares" : "/propiedades"}
+                  className="mt-4 inline-block font-bold text-bosque underline underline-offset-4"
+                >
+                  Ver propiedades similares
+                </Link>
+              </div>
+            ) : (
+              <>
             <div className="lg:sticky lg:top-28">
+              {p.availability === "reservada" && (
+                <p className="mb-4 rounded-xl bg-arena px-4 py-3 font-semibold text-bosque">
+                  Esta propiedad está reservada; escríbenos si quieres quedar en lista de espera.
+                </p>
+              )}
               <div className="rounded-t-[1.5rem] bg-bosque px-6 py-6 text-marfil">
                 <p className="eyebrow eyebrow-light">Información y visitas</p>
                 <h2 id="solicitar-info" className="mt-2 text-3xl !text-marfil">
@@ -202,6 +228,8 @@ export default async function PropertyPage({ params }: { params: Promise<Params>
                 />
               </div>
             </div>
+              </>
+            )}
           </aside>
         </div>
 

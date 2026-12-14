@@ -4,7 +4,7 @@ import { Suspense } from "react";
 import { PropertyCard } from "@/components/properties/PropertyCard";
 import { CatalogFull } from "@/components/properties/PropertyCatalog";
 import { SectionHeading } from "@/components/ui/SectionHeading";
-import { getProperties, getZones } from "@/lib/data";
+import { getListedProperties, getZones } from "@/lib/data";
 
 export const metadata: Metadata = {
   title: "Propiedades en venta y alquiler",
@@ -14,7 +14,7 @@ export const metadata: Metadata = {
 };
 
 export default async function PropertiesPage() {
-  const [properties, zones] = await Promise.all([getProperties(), getZones()]);
+  const [properties, zones] = await Promise.all([getListedProperties(), getZones()]);
   const locations = zones.filter((z) => z.count > 0).map((z) => z.name);
 
   return (

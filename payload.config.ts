@@ -30,11 +30,12 @@ export default buildConfig({
     user: "users",
     avatar: "default",
     meta: { titleSuffix: " · Agronomic Service" },
-    components: { beforeDashboard: ["/components/admin/DemoData#DemoData"] },
+    components: { beforeDashboard: ["/components/admin/DemoData#DemoData", "/components/admin/Dashboard#Dashboard"] },
   },
   i18n: { supportedLanguages: { es }, fallbackLanguage: "es" },
   graphQL: { disable: true },
-  collections: [Users, Media, Zones, Properties, Services, Gallery, HeroSlides, Leads],
+  // El orden define el del menú: contenido, solicitudes, archivos y ajustes.
+  collections: [Zones, Properties, Services, Gallery, HeroSlides, Leads, Media, Users],
   globals: [Business, PageContent, Settings],
   endpoints: [
     {

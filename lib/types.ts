@@ -5,6 +5,7 @@
 
 export type PropertyType = "villa" | "casa" | "apartamento" | "solar" | "finca";
 export type Operation = "venta" | "alquiler";
+export type Availability = "disponible" | "reservada" | "vendida" | "alquilada";
 
 export type FeatureKey =
   | "piscina"
@@ -47,6 +48,7 @@ export interface Property {
   parking?: number;
   features: FeatureKey[];
   images: PropertyImage[];
+  availability: Availability;
   featured: boolean;
   lat: number;
   lng: number;
@@ -92,6 +94,9 @@ export interface Service {
   icon: ServiceIcon;
   mode: ServiceMode;
   includes: string[];
+  /** Precio base en RD$ y su nota («por visita»). Opcionales. */
+  priceFrom?: number;
+  priceNote?: string;
   /** Foto de portada, solo para los servicios de portafolio. */
   image?: PropertyImage;
 }
@@ -106,6 +111,8 @@ export interface GalleryImage {
   category: GalleryCategory;
   /** Forma en la cuadrícula. */
   shape?: "tall" | "wide" | "square";
+  /** Destacada en la portada. */
+  featured: boolean;
 }
 
 export interface SocialLink {

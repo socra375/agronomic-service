@@ -1,9 +1,9 @@
 import type { MetadataRoute } from "next";
-import { getProperties } from "@/lib/data";
+import { getListedProperties } from "@/lib/data";
 import { absoluteUrl } from "@/lib/seo";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const properties = await getProperties();
+  const properties = await getListedProperties();
   return [
     { url: absoluteUrl("/"), changeFrequency: "weekly", priority: 1 },
     { url: absoluteUrl("/propiedades"), changeFrequency: "daily", priority: 0.9 },

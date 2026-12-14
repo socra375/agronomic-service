@@ -50,6 +50,7 @@ export function toProperty(doc: PropertyDoc): Property {
     parking: doc.parking ?? undefined,
     features: doc.features ?? [],
     images: images(doc.images, doc.title),
+    availability: doc.availability ?? "disponible",
     featured: Boolean(doc.featured),
     lat: doc.lat ?? DEFAULT_LAT,
     lng: doc.lng ?? DEFAULT_LNG,
@@ -71,14 +72,22 @@ export function toService(doc: ServiceDoc): Service {
     icon: doc.icon ?? "sprout",
     mode: doc.mode ?? "consulta",
     includes: (doc.includes ?? []).map((i) => i.text),
+    ...(doc.priceFrom != null && { priceFrom: doc.priceFrom }),
+    ...(clean(doc.priceNote) && { priceNote: clean(doc.priceNote) }),
     ...(image && { image }),
   };
 }
 
 export function toGalleryImage(doc: Gallery): GalleryImage | null {
   const image = toImage(doc.image);
-  return image && { id: String(doc.id), ...image, category: doc.category ?? "jardines", shape: doc.shape ?? "square" };
+  return image && { id: String(doc.id), ...image, category: doc.category ?? "jardines", shape: doc.shape ?? "square", featured: Boolean(doc.featured) };
 }
+
+/** Portada: si hay fotos destacadas se muestran solo esas; si no, todas. */
+export const homeGallery = (images: GalleryImage[]) => {
+  const featured = images.filter((i) => i.featured);
+  return featured.length ? featured : images;
+};
 
 /** `property` es la propiedad ya publicada (si la hay): el detalle se arma con su nombre, zona y precio. */
 export function toHeroSlide(doc: HeroSlideDoc, property?: Property, priceLabel?: (p: Property) => string): HeroSlide | null {

@@ -6,7 +6,12 @@ export const Users: CollectionConfig = {
   slug: "users",
   labels: { singular: "Usuario", plural: "Usuarios" },
   auth: true,
-  admin: { useAsTitle: "name", defaultColumns: ["name", "email"] },
+  admin: {
+    group: "Ajustes",
+    useAsTitle: "name",
+    description: "Las personas que pueden entrar a este panel.",
+    defaultColumns: ["name", "email", "updatedAt"],
+  },
   access: { read: isAuthed, create: isAuthed, update: isAuthed, delete: isAuthed },
   hooks: { beforeChange: [assertFirstUserAllowed] },
   fields: [{ name: "name", label: "Nombre", type: "text" }],

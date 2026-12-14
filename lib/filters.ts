@@ -1,5 +1,5 @@
 import { normalize } from "./normalize";
-import type { FeatureKey, Operation, Property, PropertyType } from "./types";
+import type { Availability, FeatureKey, Operation, Property, PropertyType } from "./types";
 
 /**
  * Filtros del catálogo. Son funciones puras y no dependen de React:
@@ -45,6 +45,15 @@ export const operationLabels: Record<Operation, string> = {
   venta: "Venta",
   alquiler: "Alquiler",
 };
+
+export const availabilityLabels: Record<Exclude<Availability, "disponible">, string> = {
+  reservada: "Reservada",
+  vendida: "Vendida",
+  alquilada: "Alquilada",
+};
+
+/** Vendidas y alquiladas salen del catálogo y la portada (la ficha sigue abierta por su dirección). */
+export const isListed = (p: Pick<Property, "availability">) => p.availability !== "vendida" && p.availability !== "alquilada";
 
 export const featureLabels: Record<FeatureKey, string> = {
   piscina: "Piscina",

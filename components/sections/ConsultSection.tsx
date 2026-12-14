@@ -1,4 +1,5 @@
 import { getBusiness } from "@/lib/data";
+import { formatServicePrice } from "@/lib/format";
 import type { Heading, Service } from "@/lib/types";
 import { waLink } from "@/lib/whatsapp";
 import { buttonClasses } from "../ui/Button";
@@ -26,6 +27,7 @@ export async function ConsultSection({ content, services }: { content: Heading; 
                 <div>
                   <h3 className="text-2xl !text-marfil">{s.title}</h3>
                   <p className="mt-1 leading-relaxed text-salvia-claro">{s.description}</p>
+                  {s.priceFrom != null && <p className="mt-3 font-serif text-xl font-semibold text-dorado-claro">{formatServicePrice(s)}</p>}
                 </div>
                 <a
                   href={waLink(whatsapp, `Hola, quiero consultar sobre ${s.title}.`)}

@@ -15,6 +15,7 @@ const text = (
 export const Business: GlobalConfig = {
   slug: "business",
   label: "Información del negocio",
+  admin: { group: "Ajustes" },
   access: { read: () => true, update: ({ req }) => Boolean(req.user) },
   hooks: { afterChange: [revalidateSite] },
   fields: [

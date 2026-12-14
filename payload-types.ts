@@ -67,14 +67,14 @@ export interface Config {
   };
   blocks: {};
   collections: {
-    users: User;
-    media: Media;
     zones: Zone;
     properties: Property;
     services: Service;
     gallery: Gallery;
     'hero-slides': HeroSlide;
     leads: Lead;
+    media: Media;
+    users: User;
     'payload-kv': PayloadKv;
     'payload-locked-documents': PayloadLockedDocument;
     'payload-preferences': PayloadPreference;
@@ -82,14 +82,14 @@ export interface Config {
   };
   collectionsJoins: {};
   collectionsSelect: {
-    users: UsersSelect<false> | UsersSelect<true>;
-    media: MediaSelect<false> | MediaSelect<true>;
     zones: ZonesSelect<false> | ZonesSelect<true>;
     properties: PropertiesSelect<false> | PropertiesSelect<true>;
     services: ServicesSelect<false> | ServicesSelect<true>;
     gallery: GallerySelect<false> | GallerySelect<true>;
     'hero-slides': HeroSlidesSelect<false> | HeroSlidesSelect<true>;
     leads: LeadsSelect<false> | LeadsSelect<true>;
+    media: MediaSelect<false> | MediaSelect<true>;
+    users: UsersSelect<false> | UsersSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
     'payload-preferences': PayloadPreferencesSelect<false> | PayloadPreferencesSelect<true>;
@@ -138,6 +138,260 @@ export interface UserAuthOperations {
   };
 }
 /**
+ * Las zonas donde tienes propiedades. Cada propiedad se asigna a una zona.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "zones".
+ */
+export interface Zone {
+  id: number;
+  name: string;
+  province?: string | null;
+  /**
+   * Una línea que describe la zona.
+   */
+  tagline?: string | null;
+  image?: (number | null) | Media;
+  /**
+   * Número más bajo = aparece primero.
+   */
+  order?: number | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Todas las fotos subidas. Se pueden elegir desde propiedades, servicios y galería.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "media".
+ */
+export interface Media {
+  id: number;
+  /**
+   * Describe la foto en pocas palabras. Ayuda a personas con lector de pantalla y a Google.
+   */
+  alt: string;
+  updatedAt: string;
+  createdAt: string;
+  url?: string | null;
+  thumbnailURL?: string | null;
+  filename?: string | null;
+  mimeType?: string | null;
+  filesize?: number | null;
+  width?: number | null;
+  height?: number | null;
+  focalX?: number | null;
+  focalY?: number | null;
+}
+/**
+ * Las casas, solares y fincas que se muestran en el sitio. «Borrador» no se ve en el sitio hasta que lo publiques.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "properties".
+ */
+export interface Property {
+  id: number;
+  title: string;
+  /**
+   * Si lo dejas vacío se genera desde el título.
+   */
+  slug: string;
+  summary?: string | null;
+  /**
+   * Separa los párrafos con una línea en blanco.
+   */
+  description?: string | null;
+  /**
+   * En pesos dominicanos. Si es alquiler, el precio por mes.
+   */
+  price: number;
+  /**
+   * ¿Se vende o se alquila?
+   */
+  operation?: ('venta' | 'alquiler') | null;
+  type?: ('villa' | 'casa' | 'apartamento' | 'solar' | 'finca') | null;
+  /**
+   * Si la zona no existe, créala primero en «Zonas».
+   */
+  zone: number | Zone;
+  /**
+   * Calle o sector. Se muestra en la ficha de la propiedad.
+   */
+  address?: string | null;
+  bedrooms?: number | null;
+  bathrooms?: number | null;
+  /**
+   * En solares, la superficie del solar.
+   */
+  areaM2?: number | null;
+  lotM2?: number | null;
+  parking?: number | null;
+  features?:
+    | ('piscina' | 'jardin' | 'vista-al-mar' | 'parqueo' | 'amueblado' | 'seguridad' | 'terraza' | 'cerca-playa')[]
+    | null;
+  /**
+   * La primera es la portada. Mínimo una foto.
+   */
+  images?: (number | Media)[] | null;
+  /**
+   * «Vendida» y «Alquilada» ocultan la propiedad del catálogo y la portada. «Reservada» la deja visible con una etiqueta.
+   */
+  availability?: ('disponible' | 'reservada' | 'vendida' | 'alquilada') | null;
+  /**
+   * Muestra una etiqueta «Destacada» en la tarjeta.
+   */
+  featured?: boolean | null;
+  /**
+   * Para el mapa. Opcional.
+   */
+  lat?: number | null;
+  /**
+   * Para el mapa. Opcional.
+   */
+  lng?: number | null;
+  updatedAt: string;
+  createdAt: string;
+  _status?: ('draft' | 'published') | null;
+}
+/**
+ * Lo que ofreces. Despublicar oculta el servicio del sitio.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "services".
+ */
+export interface Service {
+  id: number;
+  title: string;
+  description?: string | null;
+  /**
+   * Dibujo que acompaña al servicio en el sitio.
+   */
+  icon?: ('trees' | 'flower' | 'sprout' | 'clipboard' | 'lightbulb') | null;
+  /**
+   * Portafolio: se muestra con foto y botón de solicitud. Consulta: se atiende por WhatsApp.
+   */
+  mode?: ('portafolio' | 'consulta') | null;
+  /**
+   * Lista corta de lo que incluye el servicio.
+   */
+  includes?:
+    | {
+        text: string;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Solo se usa en los servicios de modalidad Portafolio.
+   */
+  image?: (number | null) | Media;
+  /**
+   * En pesos dominicanos. Déjalo vacío si no quieres mostrar precio.
+   */
+  priceFrom?: number | null;
+  /**
+   * Texto corto, por ejemplo «por visita» o «por m²».
+   */
+  priceNote?: string | null;
+  /**
+   * Número más bajo = aparece primero.
+   */
+  order?: number | null;
+  updatedAt: string;
+  createdAt: string;
+  _status?: ('draft' | 'published') | null;
+}
+/**
+ * Fotos de trabajos realizados. Las destacadas son las que se ven en la portada.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "gallery".
+ */
+export interface Gallery {
+  id: number;
+  /**
+   * Sube la foto aquí o elige una ya subida.
+   */
+  image: number | Media;
+  /**
+   * Define en qué pestaña de la galería aparece.
+   */
+  category?: ('jardines' | 'propiedades') | null;
+  /**
+   * Tamaño de la foto en la cuadrícula del sitio.
+   */
+  shape?: ('square' | 'tall' | 'wide') | null;
+  /**
+   * Si marcas alguna, la portada muestra solo las destacadas. Si no marcas ninguna, muestra todas.
+   */
+  featured?: boolean | null;
+  /**
+   * Número más bajo = aparece primero.
+   */
+  order?: number | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Las fotos grandes que rotan al inicio del sitio.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "hero-slides".
+ */
+export interface HeroSlide {
+  id: number;
+  /**
+   * Frase grande: qué es y dónde.
+   */
+  title: string;
+  image: number | Media;
+  /**
+   * Ejemplo: «Jardinería» o «Propiedad en venta».
+   */
+  label: string;
+  /**
+   * Ejemplo: el nombre y el precio. Si eliges una propiedad, se completa solo.
+   */
+  detail?: string | null;
+  /**
+   * Empieza por / para una página del sitio (ejemplo: /propiedades) o por https:// para otra web.
+   */
+  href: string;
+  /**
+   * Opcional. Si la eliges, la diapositiva lleva a esa propiedad.
+   */
+  property?: (number | null) | Property;
+  /**
+   * Número más bajo = aparece primero.
+   */
+  order?: number | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Mensajes que llegan desde el formulario del sitio. Solo puedes cambiar el estado.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "leads".
+ */
+export interface Lead {
+  id: number;
+  name: string;
+  phone?: string | null;
+  email?: string | null;
+  service?: string | null;
+  message?: string | null;
+  source?: string | null;
+  /**
+   * Márcala como atendida cuando respondas, o descártala si no necesita respuesta.
+   */
+  status?: ('nueva' | 'atendida' | 'descartada') | null;
+  ipHash?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Las personas que pueden entrar a este panel.
+ *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "users".
  */
@@ -166,147 +420,6 @@ export interface User {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "media".
- */
-export interface Media {
-  id: number;
-  alt: string;
-  updatedAt: string;
-  createdAt: string;
-  url?: string | null;
-  thumbnailURL?: string | null;
-  filename?: string | null;
-  mimeType?: string | null;
-  filesize?: number | null;
-  width?: number | null;
-  height?: number | null;
-  focalX?: number | null;
-  focalY?: number | null;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "zones".
- */
-export interface Zone {
-  id: number;
-  name: string;
-  province?: string | null;
-  tagline?: string | null;
-  image?: (number | null) | Media;
-  order?: number | null;
-  updatedAt: string;
-  createdAt: string;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "properties".
- */
-export interface Property {
-  id: number;
-  title: string;
-  /**
-   * Si lo dejas vacío se genera desde el título.
-   */
-  slug: string;
-  summary?: string | null;
-  /**
-   * Separa los párrafos con una línea en blanco.
-   */
-  description?: string | null;
-  /**
-   * Pesos dominicanos (RD$). En alquiler, precio por mes.
-   */
-  price: number;
-  operation?: ('venta' | 'alquiler') | null;
-  type?: ('villa' | 'casa' | 'apartamento' | 'solar' | 'finca') | null;
-  zone: number | Zone;
-  address?: string | null;
-  bedrooms?: number | null;
-  bathrooms?: number | null;
-  areaM2?: number | null;
-  lotM2?: number | null;
-  parking?: number | null;
-  features?:
-    | ('piscina' | 'jardin' | 'vista-al-mar' | 'parqueo' | 'amueblado' | 'seguridad' | 'terraza' | 'cerca-playa')[]
-    | null;
-  images?: (number | Media)[] | null;
-  featured?: boolean | null;
-  lat?: number | null;
-  lng?: number | null;
-  updatedAt: string;
-  createdAt: string;
-  _status?: ('draft' | 'published') | null;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "services".
- */
-export interface Service {
-  id: number;
-  title: string;
-  description?: string | null;
-  icon?: ('trees' | 'flower' | 'sprout' | 'clipboard' | 'lightbulb') | null;
-  mode?: ('portafolio' | 'consulta') | null;
-  includes?:
-    | {
-        text: string;
-        id?: string | null;
-      }[]
-    | null;
-  image?: (number | null) | Media;
-  order?: number | null;
-  updatedAt: string;
-  createdAt: string;
-  _status?: ('draft' | 'published') | null;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "gallery".
- */
-export interface Gallery {
-  id: number;
-  image: number | Media;
-  category?: ('jardines' | 'propiedades') | null;
-  shape?: ('square' | 'tall' | 'wide') | null;
-  order?: number | null;
-  updatedAt: string;
-  createdAt: string;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "hero-slides".
- */
-export interface HeroSlide {
-  id: number;
-  title: string;
-  image: number | Media;
-  label: string;
-  detail?: string | null;
-  href: string;
-  property?: (number | null) | Property;
-  order?: number | null;
-  updatedAt: string;
-  createdAt: string;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "leads".
- */
-export interface Lead {
-  id: number;
-  name: string;
-  phone?: string | null;
-  email?: string | null;
-  service?: string | null;
-  message?: string | null;
-  source?: string | null;
-  status?: ('nueva' | 'atendida') | null;
-  ipHash?: string | null;
-  updatedAt: string;
-  createdAt: string;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv".
  */
 export interface PayloadKv {
@@ -330,14 +443,6 @@ export interface PayloadLockedDocument {
   id: number;
   document?:
     | ({
-        relationTo: 'users';
-        value: number | User;
-      } | null)
-    | ({
-        relationTo: 'media';
-        value: number | Media;
-      } | null)
-    | ({
         relationTo: 'zones';
         value: number | Zone;
       } | null)
@@ -360,6 +465,14 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'leads';
         value: number | Lead;
+      } | null)
+    | ({
+        relationTo: 'media';
+        value: number | Media;
+      } | null)
+    | ({
+        relationTo: 'users';
+        value: number | User;
       } | null);
   globalSlug?: string | null;
   user: {
@@ -405,48 +518,6 @@ export interface PayloadMigration {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "users_select".
- */
-export interface UsersSelect<T extends boolean = true> {
-  name?: T;
-  updatedAt?: T;
-  createdAt?: T;
-  email?: T;
-  resetPasswordToken?: T;
-  resetPasswordExpiration?: T;
-  salt?: T;
-  hash?: T;
-  resetPasswordRequestedAt?: T;
-  loginAttempts?: T;
-  lockUntil?: T;
-  sessions?:
-    | T
-    | {
-        id?: T;
-        createdAt?: T;
-        expiresAt?: T;
-      };
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "media_select".
- */
-export interface MediaSelect<T extends boolean = true> {
-  alt?: T;
-  updatedAt?: T;
-  createdAt?: T;
-  url?: T;
-  thumbnailURL?: T;
-  filename?: T;
-  mimeType?: T;
-  filesize?: T;
-  width?: T;
-  height?: T;
-  focalX?: T;
-  focalY?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "zones_select".
  */
 export interface ZonesSelect<T extends boolean = true> {
@@ -479,6 +550,7 @@ export interface PropertiesSelect<T extends boolean = true> {
   parking?: T;
   features?: T;
   images?: T;
+  availability?: T;
   featured?: T;
   lat?: T;
   lng?: T;
@@ -502,6 +574,8 @@ export interface ServicesSelect<T extends boolean = true> {
         id?: T;
       };
   image?: T;
+  priceFrom?: T;
+  priceNote?: T;
   order?: T;
   updatedAt?: T;
   createdAt?: T;
@@ -515,6 +589,7 @@ export interface GallerySelect<T extends boolean = true> {
   image?: T;
   category?: T;
   shape?: T;
+  featured?: T;
   order?: T;
   updatedAt?: T;
   createdAt?: T;
@@ -549,6 +624,48 @@ export interface LeadsSelect<T extends boolean = true> {
   ipHash?: T;
   updatedAt?: T;
   createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "media_select".
+ */
+export interface MediaSelect<T extends boolean = true> {
+  alt?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  url?: T;
+  thumbnailURL?: T;
+  filename?: T;
+  mimeType?: T;
+  filesize?: T;
+  width?: T;
+  height?: T;
+  focalX?: T;
+  focalY?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "users_select".
+ */
+export interface UsersSelect<T extends boolean = true> {
+  name?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  email?: T;
+  resetPasswordToken?: T;
+  resetPasswordExpiration?: T;
+  salt?: T;
+  hash?: T;
+  resetPasswordRequestedAt?: T;
+  loginAttempts?: T;
+  lockUntil?: T;
+  sessions?:
+    | T
+    | {
+        id?: T;
+        createdAt?: T;
+        expiresAt?: T;
+      };
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
