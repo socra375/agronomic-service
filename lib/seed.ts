@@ -38,7 +38,7 @@ async function run(payload: Payload): Promise<SeedResult> {
   if (existing.totalDocs > 0) return { seeded: false };
 
   const byUrl = new Map<string, number>();
-  let offline = false; // tras una descarga fallida no se insiste: evita esperar 10 s por cada foto
+  let offline = process.env.SEED_OFFLINE === "1"; // SEED_OFFLINE=1 (pruebas) no descarga nada; tras una descarga fallida tampoco se insiste: evita esperar 10 s por foto
   let fallback: Buffer | undefined;
 
   const download = async (url: string) => {

@@ -10,3 +10,8 @@ next-env.d.ts
 coverage
 
 /media
+
+# Pruebas de punta a punta
+/test-results
+/playwright-report
+/e2e/.tmp
