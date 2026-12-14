@@ -32,7 +32,20 @@ export default buildConfig({
     meta: { titleSuffix: " · Agronomic Service" },
     components: { beforeDashboard: ["/components/admin/DemoData#DemoData", "/components/admin/Dashboard#Dashboard"] },
   },
-  i18n: { supportedLanguages: { es }, fallbackLanguage: "es" },
+  i18n: {
+    supportedLanguages: { es },
+    fallbackLanguage: "es",
+    // La traducción de serie mezcla «basura» y «papelera»: se unifica en «papelera».
+    translations: {
+      es: {
+        general: {
+          trash: "Papelera",
+          emptyTrashLabel: "Vaciar la papelera de {{label}}",
+          aboutToPermanentlyDeleteTrash: "Vas a eliminar para siempre <0>{{count}}</0> <1>{{label}}</1> de la papelera. Esto no se puede deshacer. ¿Continuar?",
+        },
+      },
+    },
+  },
   graphQL: { disable: true },
   // El orden define el del menú: contenido, solicitudes, archivos y ajustes.
   collections: [Zones, Properties, Services, Gallery, HeroSlides, Leads, Media, Users],
@@ -54,7 +67,8 @@ export default buildConfig({
     push: false,
   }),
   sharp,
-  upload: { limits: { fileSize: 8_000_000 } },
+  // responseOnLimit: el mensaje que ve quien sube una foto demasiado pesada.
+  upload: { limits: { fileSize: 8_000_000 }, responseOnLimit: "La imagen supera 8 MB. Reduce su tamaño e inténtalo de nuevo." },
   typescript: { outputFile: path.resolve(dirname, "payload-types.ts") },
   plugins: [
     vercelBlobStorage({

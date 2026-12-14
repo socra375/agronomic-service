@@ -12,6 +12,8 @@ export const Zones: CollectionConfig = {
     defaultColumns: ["name", "province", "order", "updatedAt"],
   },
   defaultSort: "order",
+  versions: { maxPerDoc: 25 },
+  trash: true,
   access: publicRead,
   hooks: revalidateHooks,
   fields: [

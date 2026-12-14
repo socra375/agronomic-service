@@ -4,6 +4,7 @@
  * reciben los tipos de `lib/types.ts`; el mapeo vive en `./map`.
  */
 import config from "@payload-config";
+import { draftMode } from "next/headers";
 import { cache } from "react";
 import { getPayload } from "payload";
 import { content as contentDefaults } from "../content";
@@ -17,9 +18,24 @@ import { toBusiness, toContent, toGalleryImage, toHeroSlide, toImage, toProperty
 const published = { _status: { equals: "published" } } as const;
 const all = { depth: 1, pagination: false as const, draft: false, overrideAccess: false } as const;
 
+/**
+ * Lectura de propiedades y servicios. Con la vista previa activa (cookie que solo se obtiene con
+ * sesión del panel) trae el último borrador; la papelera sigue excluida en ambos casos.
+ * Fuera del contexto de una petición (generateStaticParams en el build) lee solo lo publicado.
+ */
+async function readOptions() {
+  let preview = false;
+  try {
+    preview = (await draftMode()).isEnabled;
+  } catch {
+    // Sin petición (build, scripts): no hay modo borrador.
+  }
+  return preview ? { where: undefined, depth: 1, pagination: false as const, draft: true, overrideAccess: true } : { where: published, ...all };
+}
+
 export const getProperties = cache(async (): Promise<Property[]> => {
   const payload = await getPayload({ config });
-  const { docs } = await payload.find({ collection: "properties", where: published, sort: "-createdAt", ...all });
+  const { docs } = await payload.find({ collection: "properties", sort: "-createdAt", ...(await readOptions()) });
   return docs.map(toProperty);
 });
 
@@ -76,7 +92,7 @@ export const getSettings = cache(async (): Promise<SiteSettings> => {
 
 export const getServices = cache(async (): Promise<Service[]> => {
   const payload = await getPayload({ config });
-  const { docs } = await payload.find({ collection: "services", where: published, sort: "order", ...all });
+  const { docs } = await payload.find({ collection: "services", sort: "order", ...(await readOptions()) });
   return docs.map(toService);
 });
 
@@ -99,8 +115,9 @@ export const getHeroSlides = cache(async (): Promise<HeroSlide[]> => {
   const slides = docs.flatMap((d) => {
     const ref = typeof d.property === "object" ? d.property?.id : d.property;
     const property = properties.find((p) => p.id === String(ref));
-    // Una diapositiva de una propiedad vendida o alquilada no se muestra en la portada.
-    if (property && !isListed(property)) return [];
+    // Sin propiedad visible (en papelera, despublicada, vendida o alquilada) la diapositiva no se muestra:
+    // su enlace llevaría a una ficha que no existe o que ya no se ofrece.
+    if (ref != null && (!property || !isListed(property))) return [];
     return toHeroSlide(d, property, formatPrice) ?? [];
   });
   if (slides.length) return slides;

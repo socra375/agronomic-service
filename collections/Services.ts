@@ -19,9 +19,11 @@ export const Services: CollectionConfig = {
     useAsTitle: "title",
     description: "Lo que ofreces. Despublicar oculta el servicio del sitio.",
     defaultColumns: ["title", "mode", "order", "_status", "updatedAt"],
+    preview: () => `/api/preview?path=${encodeURIComponent("/#servicios")}`,
   },
   defaultSort: "order",
-  versions: { drafts: true },
+  trash: true,
+  versions: { maxPerDoc: 25, drafts: { autosave: { interval: 2000 } } },
   access: draftRead,
   hooks: revalidateHooks,
   fields: [

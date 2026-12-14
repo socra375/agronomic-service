@@ -14,8 +14,11 @@ export const Properties: CollectionConfig = {
     useAsTitle: "title",
     description: "Las casas, solares y fincas que se muestran en el sitio. «Borrador» no se ve en el sitio hasta que lo publiques.",
     defaultColumns: ["title", "price", "operation", "zone", "availability", "_status", "updatedAt"],
+    // Abre el sitio en modo borrador: se ve la ficha con los cambios aunque no estén publicados.
+    preview: (doc) => (doc?.slug ? `/api/preview?path=${encodeURIComponent(`/propiedades/${doc.slug}`)}` : null),
   },
-  versions: { drafts: true },
+  trash: true,
+  versions: { maxPerDoc: 25, drafts: { autosave: { interval: 2000 } } },
   access: draftRead,
   hooks: revalidateHooks,
   fields: [
