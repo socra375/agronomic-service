@@ -23,6 +23,8 @@ test("ficha de una propiedad", async ({ page }) => {
   await page.goto("/propiedades");
   await page.locator('a[href^="/propiedades/"]').first().click();
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+  // Navegación del lado del cliente: el <title> se actualiza después del contenido.
+  await expect(page).toHaveTitle(/\S/);
   await revisar(page);
 });
 

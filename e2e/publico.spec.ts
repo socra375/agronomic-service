@@ -18,8 +18,9 @@ test("filtrar por «Venta» y por precio cambia los resultados", async ({ page }
   const aside = page.locator("aside");
   await aside.getByRole("radio", { name: "Venta", exact: true }).click();
   await expect(page).toHaveURL(/op=venta/);
+  // La URL cambia antes de que se vuelva a pintar la lista: esperar al conteo nuevo.
+  await expect.poll(async () => total(await label.textContent())).toBeLessThan(all);
   const sale = total(await label.textContent());
-  expect(sale).toBeLessThan(all);
 
   await aside.getByLabel("Precio máximo").selectOption({ index: 1 });
   await expect(page).toHaveURL(/max=/);
