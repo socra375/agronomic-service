@@ -124,10 +124,9 @@ export function HeroSlideshow({ slides, children }: { slides: HeroSlide[]; child
           <Link
             href={current.href}
             className="group inline-flex min-h-11 min-w-0 items-center gap-3 text-marfil"
-            aria-label={`${current.label}: ${current.detail ?? current.title}`}
           >
             <span className="shrink-0 text-[0.6875rem] font-bold uppercase tracking-[0.18em] text-dorado-claro">{current.label}</span>
-            <span className="truncate text-sm font-semibold sm:text-base">{current.detail}</span>
+            <span className="truncate text-sm font-semibold sm:text-base">{current.detail || current.title}</span>
             <ArrowRight className="h-4 w-4 shrink-0 transition-transform duration-200 group-hover:translate-x-[3px]" aria-hidden />
           </Link>
 

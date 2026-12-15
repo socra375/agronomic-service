@@ -23,7 +23,7 @@ export function SectionHeading({ eyebrow, title, intro, align = "left", tone = "
         {title}
       </Tag>
       {intro && (
-        <p className={`mt-5 text-lg leading-relaxed ${tone === "light" ? "text-salvia-claro" : "text-gris"}`}>{intro}</p>
+        <p className={`mt-5 text-lg leading-relaxed ${tone === "light" ? "text-salvia-claro" : "text-tinta"}`}>{intro}</p>
       )}
     </div>
   );

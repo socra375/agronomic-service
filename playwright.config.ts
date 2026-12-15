@@ -1,4 +1,8 @@
 import { defineConfig, devices } from "@playwright/test";
+import { exigirBaseLocal } from "./e2e/solo-local";
+
+// Antes de que webServer ejecute `migrate:fresh`.
+exigirBaseLocal();
 
 const port = 3200;
 const baseURL = `http://localhost:${port}`;

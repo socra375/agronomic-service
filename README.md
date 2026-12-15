@@ -22,6 +22,8 @@ npm run dev
 
 El sitio queda disponible en http://localhost:3000. Necesita un Postgres y las variables de entorno de abajo; después aplica las migraciones con `npx payload migrate`.
 
+> **Manual para quien administra el sitio:** [docs/manual-del-panel.md](docs/manual-del-panel.md) (paso a paso, con capturas; se regeneran con `npx tsx scripts/capturas-manual.ts`).
+
 ## Cómo funciona el contenido
 
 ```
@@ -96,7 +98,7 @@ Las imágenes no están en la base: viven en Vercel Blob y no entran en este res
 
 ## Pruebas de punta a punta
 
-Están en `e2e/` (Playwright, Chromium): sitio público, panel (crear, publicar, cambiar precio y mandar a la papelera), acceso sin sesión y móvil.
+Están en `e2e/` (Playwright, Chromium): sitio público, accesibilidad (axe-core, WCAG 2.1 A/AA: falla con violaciones graves o críticas), panel (crear, publicar, cambiar precio y mandar a la papelera), acceso sin sesión y móvil.
 
 ```bash
 npx playwright install chromium   # una sola vez
@@ -104,7 +106,7 @@ npm run build
 npm run test:e2e
 ```
 
-Necesitan Postgres y las variables `DATABASE_URL`, `PAYLOAD_SECRET` y `ADMIN_EMAIL`. Arrancan el sitio en el puerto 3200 con `npm start` **sobre una base recién migrada: borran los datos de la base a la que apunte `DATABASE_URL`**, así que usa una de pruebas. La preparación (`e2e/global-setup.ts`) crea el primer usuario y carga los datos de demostración con `SEED_OFFLINE=1` (fotos de degradado, sin descargar nada). Si Chromium ya está instalado en otra ruta, exporta `PW_CHROMIUM_PATH`. En CI corre el trabajo `e2e` y, si falla, sube el reporte HTML como artifact.
+**Protección:** `playwright.config.ts` y `scripts/capturas-manual.ts` se niegan a correr (antes de migrar) si `DATABASE_URL` no apunta a localhost, 127.0.0.1 o ::1; para saltarla a propósito, define `E2E_PERMITIR_BASE_REMOTA=1`. Necesitan Postgres y las variables `DATABASE_URL`, `PAYLOAD_SECRET` y `ADMIN_EMAIL`. Arrancan el sitio en el puerto 3200 con `npm start` **sobre una base recién migrada: borran los datos de la base a la que apunte `DATABASE_URL`**, así que usa una de pruebas. La preparación (`e2e/global-setup.ts`) crea el primer usuario y carga los datos de demostración con `SEED_OFFLINE=1` (fotos de degradado, sin descargar nada). Si Chromium ya está instalado en otra ruta, exporta `PW_CHROMIUM_PATH`. En CI corre el trabajo `e2e` y, si falla, sube el reporte HTML como artifact.
 
 ## Estructura
 
