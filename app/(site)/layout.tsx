@@ -1,11 +1,6 @@
 import type { Metadata, Viewport } from "next";
-import "@fontsource/cormorant-garamond/latin-500.css";
-import "@fontsource/cormorant-garamond/latin-500-italic.css";
-import "@fontsource/cormorant-garamond/latin-600.css";
-import "@fontsource/nunito-sans/latin-400.css";
-import "@fontsource/nunito-sans/latin-600.css";
-import "@fontsource/nunito-sans/latin-700.css";
 import "./globals.css";
+import { sans, serif } from "./fonts";
 import { Footer } from "@/components/layout/Footer";
 import { Header } from "@/components/layout/Header";
 import { PreviewBar } from "@/components/layout/PreviewBar";
@@ -56,7 +51,7 @@ export const viewport: Viewport = {
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const [business, { logo }] = await Promise.all([getBusiness(), getSettings()]);
   return (
-    <html lang="es-DO" suppressHydrationWarning>
+    <html lang="es-DO" className={`${serif.variable} ${sans.variable}`} suppressHydrationWarning>
       <head>
         <script type="application/ld+json" dangerouslySetInnerHTML={jsonLdScript(localBusinessJsonLd(business))} />
       </head>

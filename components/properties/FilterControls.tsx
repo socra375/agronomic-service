@@ -242,7 +242,7 @@ export function SortSelect({ value, onChange }: { value: SortKey; onChange: (v: 
       <label htmlFor="orden" className="hidden text-sm font-semibold text-gris sm:block">
         Ordenar:
       </label>
-      <select id="orden" className="field !min-h-11 !w-auto !py-2 text-sm" value={value} onChange={(e) => onChange(e.target.value as SortKey)}>
+      <select id="orden" aria-label="Ordenar" className="field !min-h-11 !w-auto !py-2 text-sm" value={value} onChange={(e) => onChange(e.target.value as SortKey)}>
         {Object.entries(sortLabels).map(([v, label]) => (
           <option key={v} value={v}>
             {label}

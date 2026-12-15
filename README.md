@@ -1,12 +1,12 @@
 # Agronomic Service, S.A. · Sitio web
 
-Sitio web de una empresa dominicana de **diseño de jardines y bienes raíces**. Está hecho con Next.js 15 (App Router), Tailwind CSS 4 y TypeScript.
+Sitio web de una empresa dominicana de **diseño de jardines y bienes raíces**. Está hecho con Next.js 16 (App Router), Tailwind CSS 4 y TypeScript.
 
 > El contenido (propiedades, zonas, servicios, galería, textos e información del negocio) se edita en el panel `/admin` y vive en Postgres con Payload CMS. El sitio público lo lee de la base de datos.
 
 ## Ejecutar en local
 
-Requisitos: Node.js 20.9 o superior y npm.
+Requisitos: Node.js 22 y npm.
 
 ```bash
 npm install
@@ -21,6 +21,8 @@ npm run dev
 ```
 
 El sitio queda disponible en http://localhost:3000. Necesita un Postgres y las variables de entorno de abajo; después aplica las migraciones con `npx payload migrate`.
+
+> **Guía del día del lanzamiento** (Neon, administrador, variables, dominio, comprobaciones y vuelta atrás): [docs/lanzamiento.md](docs/lanzamiento.md).
 
 > **Manual para quien administra el sitio:** [docs/manual-del-panel.md](docs/manual-del-panel.md) (paso a paso, con capturas; se regeneran con `npx tsx scripts/capturas-manual.ts`).
 
@@ -76,7 +78,7 @@ Mientras llega el contenido real, en el inicio del panel aparece el botón **«C
 
 ### Respaldo diario
 
-`.github/workflows/backup.yml` corre cada día a las 06:17 UTC (y a mano desde Actions → Respaldo → Run workflow). Hace `pg_dump --format=custom --no-owner` con el cliente de Postgres 17, lo valida con `pg_restore --list`, lo **cifra con GPG (AES256)** y guarda solo `respaldo-AAAA-MM-DD.dump.gpg` como artifact 30 días. El repositorio es público y los artifacts los puede bajar cualquiera: por eso nunca se sube un volcado sin cifrar.
+`.github/workflows/backup.yml` corre cada día a las 06:17 UTC (y a mano desde Actions → Respaldo → Run workflow). Hace `pg_dump --format=custom --no-owner` con el cliente de Postgres 17, lo valida con `pg_restore --list`, lo **cifra con GPG (AES256)** y guarda solo el archivo cifrado `respaldo-AAAA-MM-DD.dump.gpg`, dentro del artifact `respaldo-AAAA-MM-DD`, durante 30 días. El repositorio es público y los artifacts los puede bajar cualquiera: por eso nunca se sube un volcado sin cifrar.
 
 Se necesitan **dos secretos** (GitHub: Settings → Secrets and variables → Actions → New repository secret):
 
