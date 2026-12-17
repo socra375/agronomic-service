@@ -58,12 +58,13 @@ function EmptyState({ onClear }: { onClear: () => void }) {
   );
 }
 
-function Grid({ items }: { items: Property[] }) {
+/** `priorityCount`: tarjetas que se ven sin hacer scroll (solo en /propiedades). */
+function Grid({ items, priorityCount = 0, headingLevel = 3 }: { items: Property[]; priorityCount?: number; headingLevel?: 2 | 3 }) {
   return (
     <ul className="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
       {items.map((p, i) => (
         <li key={p.id}>
-          <PropertyCard property={p} priority={i < 2} />
+          <PropertyCard property={p} priority={i < priorityCount} headingLevel={headingLevel} />
         </li>
       ))}
     </ul>
@@ -173,7 +174,7 @@ export function CatalogFull({ properties, locations }: CatalogProps) {
         <div className="mt-8">
           {results.length ? (
             <>
-              <Grid items={results.slice(0, visible)} />
+              <Grid items={results.slice(0, visible)} priorityCount={2} headingLevel={2} />
               {visible < results.length && (
                 <div className="mt-12 flex justify-center">
                   <Button variant="outline" size="lg" onClick={() => setVisible((v) => v + PAGE_SIZE)}>

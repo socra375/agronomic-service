@@ -65,3 +65,59 @@ jobs:
         run: npm run build
         env:
           NEXT_TELEMETRY_DISABLED: "1"
+
+  e2e:
+    name: Pruebas de punta a punta
+    needs: verificar
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: agronomic
+          POSTGRES_PASSWORD: agronomic_ci
+          POSTGRES_DB: agronomic
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U agronomic"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgres://agronomic:agronomic_ci@localhost:5432/agronomic
+      PAYLOAD_SECRET: ci-test-secret
+      ADMIN_EMAIL: admin@example.com
+      NEXT_TELEMETRY_DISABLED: "1"
+      SEED_OFFLINE: "1"
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Instalar dependencias
+        run: npm ci
+
+      - name: Instalar Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Migraciones
+        run: npx payload migrate
+
+      - name: Build
+        run: npm run build
+
+      - name: Pruebas de punta a punta
+        run: npm run test:e2e -- --trace off
+
+      - name: Subir el reporte
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: playwright-report
+          retention-days: 7

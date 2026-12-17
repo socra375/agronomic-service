@@ -5,8 +5,9 @@ import { formatArea, formatPrice } from "@/lib/format";
 import type { Property } from "@/lib/types";
 import { SmartImage } from "../ui/SmartImage";
 
-export function PropertyCard({ property, priority = false }: { property: Property; priority?: boolean }) {
+export function PropertyCard({ property, priority = false, headingLevel = 3 }: { property: Property; priority?: boolean; headingLevel?: 2 | 3 }) {
   const p = property;
+  const Heading = `h${headingLevel}` as const;
   const cover = p.images[0];
   const isLand = p.type === "solar";
 
@@ -19,7 +20,8 @@ export function PropertyCard({ property, priority = false }: { property: Propert
             alt={cover.alt}
             fill
             priority={priority}
-            sizes="(min-width: 1280px) 26vw, (min-width: 768px) 45vw, 100vw"
+            fetchPriority={priority ? "high" : undefined}
+            sizes="(min-width: 1280px) 26vw, (min-width: 640px) 45vw, 100vw"
             className="object-cover transition-transform duration-[600ms] ease-(--ease-suave) group-hover:scale-[1.03]"
           />
         )}
@@ -45,12 +47,12 @@ export function PropertyCard({ property, priority = false }: { property: Propert
           <MapPin className="h-3.5 w-3.5" aria-hidden />
           {p.location} · {propertyTypeLabels[p.type]}
         </p>
-        <h3 className="mt-3 text-[1.75rem]">
+        <Heading className="mt-3 text-[1.75rem]">
           {/* El enlace cubre toda la tarjeta */}
           <Link href={`/propiedades/${p.slug}`} className="after:absolute after:inset-0 after:content-['']">
             {p.title}
           </Link>
-        </h3>
+        </Heading>
         <p className="mt-2 line-clamp-2 text-[0.9375rem] leading-relaxed text-gris">{p.summary}</p>
 
         <div className="mt-auto pt-6">

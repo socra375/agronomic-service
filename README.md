@@ -1,12 +1,12 @@
 # Agronomic Service, S.A. · Sitio web
 
-Sitio web de una empresa dominicana de **diseño de jardines y bienes raíces**. Está hecho con Next.js 15 (App Router), Tailwind CSS 4 y TypeScript.
+Sitio web de una empresa dominicana de **diseño de jardines y bienes raíces**. Está hecho con Next.js 16 (App Router), Tailwind CSS 4 y TypeScript.
 
 > El contenido (propiedades, zonas, servicios, galería, textos e información del negocio) se edita en el panel `/admin` y vive en Postgres con Payload CMS. El sitio público lo lee de la base de datos.
 
 ## Ejecutar en local
 
-Requisitos: Node.js 20.9 o superior y npm.
+Requisitos: Node.js 22 y npm.
 
 ```bash
 npm install
@@ -21,6 +21,10 @@ npm run dev
 ```
 
 El sitio queda disponible en http://localhost:3000. Necesita un Postgres y las variables de entorno de abajo; después aplica las migraciones con `npx payload migrate`.
+
+> **Guía del día del lanzamiento** (Neon, administrador, variables, dominio, comprobaciones y vuelta atrás): [docs/lanzamiento.md](docs/lanzamiento.md).
+
+> **Manual para quien administra el sitio:** [docs/manual-del-panel.md](docs/manual-del-panel.md) (paso a paso, con capturas; se regeneran con `npx tsx scripts/capturas-manual.ts`).
 
 ## Cómo funciona el contenido
 
@@ -57,11 +61,54 @@ Mientras llega el contenido real, en el inicio del panel aparece el botón **«C
 | `npm run build` y `npm start` | Compilación y servidor de producción |
 | `npm run lint` | ESLint |
 | `npm run typecheck` | Comprobación de tipos de TypeScript |
+| `npm run test:e2e` | Pruebas de punta a punta (Playwright); necesita `npm run build` antes |
 | `npm test` | Pruebas (vitest): filtros, mapeo de datos, validación del formulario, WhatsApp y API de solicitudes |
 
 ## Revisión automática (CI)
 
-`.github/workflows/ci.yml` corre en cada PR y en cada push a `main`. Ejecuta `npm ci`, lint, tipos, pruebas y build con Node 22. Un PR está **en verde** cuando pasan este flujo y el despliegue de Vercel.
+`.github/workflows/ci.yml` corre en cada PR y en cada push a `main`. Ejecuta `npm ci`, lint, tipos, pruebas y build con Node 22; después, el trabajo `e2e` corre las pruebas de punta a punta. Un PR está **en verde** cuando pasan este flujo y el despliegue de Vercel.
+
+## Seguridad y respaldos
+
+**Cabeceras** (`next.config.ts`, todas las rutas): `X-Content-Type-Options`, `Referrer-Policy`, `X-Frame-Options: SAMEORIGIN`, `Permissions-Policy` (sin cámara, micrófono ni geolocalización) y `Strict-Transport-Security` (solo actúa por HTTPS).
+
+**CSP** (solo el sitio público; `/admin` y `/api/cms` quedan fuera porque el panel necesita scripts y estilos en línea): está activa, no en modo «solo informe». Permite únicamente el propio sitio, las imágenes de Unsplash y Vercel Blob, y el mapa de OpenStreetMap en un marco. Usa `'unsafe-inline'` para scripts y estilos porque Next inyecta scripts en línea y las páginas son estáticas; un nonce por petición las volvería dinámicas. La prueba de punta a punta «política de seguridad» falla si el navegador registra una infracción.
+
+**CSRF y CORS del panel** (`payload.config.ts`): la sesión solo se acepta desde `NEXT_PUBLIC_SITE_URL`, los dominios de Vercel (`VERCEL_URL`, `VERCEL_BRANCH_URL`, `VERCEL_PROJECT_PRODUCTION_URL`) y, fuera de Vercel, `localhost:3000` y `3200`. Una petición con cookie y otro `Origin` se trata como no autenticada (403). Si no hay ningún origen configurado, Payload no aplica la comprobación. **Al conectar un dominio propio hay que definir `NEXT_PUBLIC_SITE_URL` en Vercel con ese dominio, o el panel rechazará el inicio de sesión desde ese dominio.**
+
+### Respaldo diario
+
+`.github/workflows/backup.yml` corre cada día a las 06:17 UTC (y a mano desde Actions → Respaldo → Run workflow). Hace `pg_dump --format=custom --no-owner` con el cliente de Postgres 17, lo valida con `pg_restore --list`, lo **cifra con GPG (AES256)** y guarda solo el archivo cifrado `respaldo-AAAA-MM-DD.dump.gpg`, dentro del artifact `respaldo-AAAA-MM-DD`, durante 30 días. El repositorio es público y los artifacts los puede bajar cualquiera: por eso nunca se sube un volcado sin cifrar.
+
+Se necesitan **dos secretos** (GitHub: Settings → Secrets and variables → Actions → New repository secret):
+
+1. `DATABASE_URL_BACKUP`: en Neon, crea un rol de solo lectura (Roles → New role, con `SELECT` sobre el esquema `public`) y copia su cadena de conexión.
+2. `BACKUP_PASSPHRASE`: una frase larga y aleatoria (`openssl rand -base64 32`). Guárdala además en un gestor de contraseñas.
+
+Si falta cualquiera, el flujo termina en verde con un aviso y no vuelca nada.
+
+> **Sin `BACKUP_PASSPHRASE` el respaldo no se puede recuperar.** Si se pierde la frase, los archivos cifrados son inservibles.
+
+**Descifrar y restaurar** (en una base vacía; descarga el artifact y descomprímelo):
+
+```bash
+gpg --decrypt --output respaldo.dump respaldo-AAAA-MM-DD.dump.gpg   # pide la frase
+pg_restore --no-owner --clean --if-exists --dbname "$DATABASE_URL" respaldo.dump
+```
+
+Las imágenes no están en la base: viven en Vercel Blob y no entran en este respaldo.
+
+## Pruebas de punta a punta
+
+Están en `e2e/` (Playwright, Chromium): sitio público, accesibilidad (axe-core, WCAG 2.1 A/AA: falla con violaciones graves o críticas), panel (crear, publicar, cambiar precio y mandar a la papelera), acceso sin sesión y móvil.
+
+```bash
+npx playwright install chromium   # una sola vez
+npm run build
+npm run test:e2e
+```
+
+**Protección:** `playwright.config.ts` y `scripts/capturas-manual.ts` se niegan a correr (antes de migrar) si `DATABASE_URL` no apunta a localhost, 127.0.0.1 o ::1; para saltarla a propósito, define `E2E_PERMITIR_BASE_REMOTA=1`. Necesitan Postgres y las variables `DATABASE_URL`, `PAYLOAD_SECRET` y `ADMIN_EMAIL`. Arrancan el sitio en el puerto 3200 con `npm start` **sobre una base recién migrada: borran los datos de la base a la que apunte `DATABASE_URL`**, así que usa una de pruebas. La preparación (`e2e/global-setup.ts`) crea el primer usuario y carga los datos de demostración con `SEED_OFFLINE=1` (fotos de degradado, sin descargar nada). Si Chromium ya está instalado en otra ruta, exporta `PW_CHROMIUM_PATH`. En CI corre el trabajo `e2e` y, si falla, sube el reporte HTML como artifact.
 
 ## Estructura
 

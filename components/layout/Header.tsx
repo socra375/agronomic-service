@@ -52,7 +52,7 @@ export function Header({ business, logo }: { business: Pick<Business, "name" | "
       }`}
     >
       <div className={`container-site flex items-center justify-between transition-all duration-500 ${solid ? "h-18" : "h-22"}`}>
-        <Link href="/" aria-label={`${business.name}, ir al inicio`} className="rounded-sm">
+        <Link href="/" aria-label={logo ? `${business.name}, ir al inicio` : undefined} className="rounded-sm">
           <Logo tone={solid ? "dark" : "light"} logo={logo} />
         </Link>
 

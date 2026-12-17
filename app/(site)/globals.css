@@ -25,8 +25,8 @@
   --color-tinta: #3f5448;
   --color-gris: #5e6b62;
 
-  --font-serif: "Cormorant Garamond", ui-serif, Georgia, "Times New Roman", serif;
-  --font-sans: "Nunito Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-serif: var(--font-cormorant, "Cormorant Garamond"), ui-serif, Georgia, "Times New Roman", serif;
+  --font-sans: var(--font-nunito, "Nunito Sans"), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
 
   --ease-suave: cubic-bezier(0.22, 1, 0.36, 1);
 }

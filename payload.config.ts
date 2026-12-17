@@ -23,8 +23,18 @@ if (!process.env.DATABASE_URL) throw new Error("Falta DATABASE_URL");
 
 const dirname = path.dirname(fileURLToPath(import.meta.url));
 
+// Orígenes que pueden usar la sesión del panel (CSRF) y llamar a la API (CORS). Las variables
+// de Vercel no traen el esquema. localhost solo fuera de Vercel (desarrollo, pruebas y `next start` local).
+const allowedOrigins = [
+  process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, ""),
+  ...[process.env.VERCEL_URL, process.env.VERCEL_BRANCH_URL, process.env.VERCEL_PROJECT_PRODUCTION_URL].map((h) => h && `https://${h}`),
+  ...(process.env.VERCEL ? [] : ["http://localhost:3000", "http://localhost:3200"]),
+].filter((o): o is string => Boolean(o));
+
 export default buildConfig({
   secret: process.env.PAYLOAD_SECRET,
+  csrf: allowedOrigins,
+  cors: allowedOrigins,
   routes: { api: "/api/cms", admin: "/admin" },
   admin: {
     user: "users",

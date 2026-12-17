@@ -29,6 +29,7 @@ export function PropertyGallery({ images, title }: { images: PropertyImage[]; ti
             alt={main.alt}
             fill
             priority
+            fetchPriority="high"
             sizes="(min-width: 640px) 50vw, 100vw"
             className="object-cover transition-transform duration-[600ms] ease-(--ease-suave) group-hover:scale-[1.03]"
           />
