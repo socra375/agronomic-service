@@ -78,7 +78,7 @@ Mientras llega el contenido real, en el inicio del panel aparece el botón **«C
 
 ### Respaldo diario
 
-`.github/workflows/backup.yml` corre cada día a las 06:17 UTC (y a mano desde Actions → Respaldo → Run workflow). Hace `pg_dump --format=custom --no-owner` con el cliente de Postgres 17, lo valida con `pg_restore --list`, lo **cifra con GPG (AES256)** y guarda solo el archivo cifrado `respaldo-AAAA-MM-DD.dump.gpg`, dentro del artifact `respaldo-AAAA-MM-DD`, durante 30 días. El repositorio es público y los artifacts los puede bajar cualquiera: por eso nunca se sube un volcado sin cifrar.
+`.github/workflows/backup.yml` corre cada día a las 06:17 UTC (y a mano desde Actions → Respaldo → Run workflow). Hace `pg_dump --format=custom --no-owner --schema=public` con el cliente de Postgres 18, lo valida con `pg_restore --list`, lo **cifra con GPG (AES256)** y guarda solo el archivo cifrado `respaldo-AAAA-MM-DD.dump.gpg`, dentro del artifact `respaldo-AAAA-MM-DD`, durante 30 días. El repositorio es público y los artifacts los puede bajar cualquiera: por eso nunca se sube un volcado sin cifrar.
 
 Se necesitan **dos secretos** (GitHub: Settings → Secrets and variables → Actions → New repository secret):
 
