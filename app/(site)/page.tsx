@@ -8,14 +8,15 @@ import { Hero } from "@/components/sections/Hero";
 import { RequestSection } from "@/components/sections/RequestSection";
 import { Services } from "@/components/sections/Services";
 import { SectionHeading } from "@/components/ui/SectionHeading";
-import { getContent, getGallery, getHeroSlides, getProperties, getServices, getZones } from "@/lib/data";
+import { getContent, getGallery, getHeroSlides, getListedProperties, getServices, getZones } from "@/lib/data";
+import { homeGallery } from "@/lib/data/map";
 import { extraServiceOptions } from "@/lib/lead-schema";
 
 export default async function HomePage() {
   const [properties, services, gallery, zones, heroSlides, content] = await Promise.all([
-    getProperties(),
+    getListedProperties(),
     getServices(),
-    getGallery(),
+    getGallery().then(homeGallery),
     getZones(),
     getHeroSlides(),
     getContent(),
@@ -28,7 +29,7 @@ export default async function HomePage() {
     { value: String(properties.length), label: "Propiedades" },
     { value: String(locations.length), label: "Zonas con propiedades" },
     { value: String(services.length), label: "Servicios" },
-  ];
+  ].filter((s) => s.value !== "0"); // con la base vacía no se muestran ceros
 
   return (
     <>
@@ -36,14 +37,16 @@ export default async function HomePage() {
       <Services content={content.services} services={services} />
       <ConsultSection content={content.consult} services={services} />
 
-      <section id="propiedades" aria-labelledby="propiedades-titulo" className="py-24 sm:py-32">
-        <div className="container-site">
-          <SectionHeading id="propiedades-titulo" {...content.catalog} />
-          <div className="mt-12">
-            <CatalogCompact properties={properties} locations={locations} />
+      {properties.length > 0 && (
+        <section id="propiedades" aria-labelledby="propiedades-titulo" className="py-24 sm:py-32">
+          <div className="container-site">
+            <SectionHeading id="propiedades-titulo" {...content.catalog} />
+            <div className="mt-12">
+              <CatalogCompact properties={properties} locations={locations} />
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
+      )}
 
       <ExploreByZone content={content.zones} zones={zones} />
       <Gallery content={content.gallery} images={gallery} />

@@ -5,6 +5,7 @@
 
 export type PropertyType = "villa" | "casa" | "apartamento" | "solar" | "finca";
 export type Operation = "venta" | "alquiler";
+export type Availability = "disponible" | "reservada" | "vendida" | "alquilada";
 
 export type FeatureKey =
   | "piscina"
@@ -47,6 +48,7 @@ export interface Property {
   parking?: number;
   features: FeatureKey[];
   images: PropertyImage[];
+  availability: Availability;
   featured: boolean;
   lat: number;
   lng: number;
@@ -72,7 +74,8 @@ export interface Zone {
   name: string;
   province: string;
   tagline: string;
-  image: PropertyImage;
+  /** Opcional en el panel: la tarjeta se ve sin foto. */
+  image?: PropertyImage;
 }
 
 export type ServiceIcon = "trees" | "flower" | "sprout" | "clipboard" | "lightbulb";
@@ -91,6 +94,9 @@ export interface Service {
   icon: ServiceIcon;
   mode: ServiceMode;
   includes: string[];
+  /** Precio base en RD$ y su nota («por visita»). Opcionales. */
+  priceFrom?: number;
+  priceNote?: string;
   /** Foto de portada, solo para los servicios de portafolio. */
   image?: PropertyImage;
 }
@@ -105,4 +111,34 @@ export interface GalleryImage {
   category: GalleryCategory;
   /** Forma en la cuadrícula. */
   shape?: "tall" | "wide" | "square";
+  /** Destacada en la portada. */
+  featured: boolean;
+}
+
+export interface SocialLink {
+  name: string;
+  href: string;
+  icon: "instagram" | "facebook";
+}
+
+/** Información del negocio (global «business» + valores por defecto de `lib/site-config.ts`). */
+export interface Business {
+  name: string;
+  shortName: string;
+  tagline: string;
+  description: string;
+  phone: string;
+  phoneHref: string;
+  email: string;
+  address: string;
+  hours: string;
+  lat: number;
+  lng: number;
+  /** Formato internacional sin «+». */
+  whatsapp: string;
+  social: SocialLink[];
+}
+
+export interface SiteSettings {
+  logo?: PropertyImage;
 }

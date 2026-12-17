@@ -2,9 +2,7 @@
 
 Sitio web de una empresa dominicana de **diseño de jardines y bienes raíces**. Está hecho con Next.js 15 (App Router), Tailwind CSS 4 y TypeScript.
 
-> **Fase 1 (este repositorio):** la parte pública que ven los clientes, con secciones, catálogo con buscador y filtros, ficha de cada propiedad, galería con lightbox, formulario de solicitud, SEO y diseño responsive.
-> **Fase 2:** Supabase, login y panel de administración para cargar propiedades y fotos.
-> **Contacto:** por WhatsApp (número pendiente en `siteConfig.whatsapp`) y por el formulario de solicitud.
+> El contenido (propiedades, zonas, servicios, galería, textos e información del negocio) se edita en el panel `/admin` y vive en Postgres con Payload CMS. El sitio público lo lee de la base de datos.
 
 ## Ejecutar en local
 
@@ -22,7 +20,36 @@ cp .env.example .env.local
 npm run dev
 ```
 
-El sitio queda disponible en http://localhost:3000. Funciona **sin configurar nada más**: usa los datos de ejemplo de `lib/sample-data.ts`.
+El sitio queda disponible en http://localhost:3000. Necesita un Postgres y las variables de entorno de abajo; después aplica las migraciones con `npx payload migrate`.
+
+## Cómo funciona el contenido
+
+```
+Panel (/admin)  →  base de datos Postgres  →  sitio público
+```
+
+- Todo lo que el dueño edita en el panel se guarda en la base y el sitio lo muestra sin redesplegar: cada cambio refresca la caché del sitio (`revalidatePath`). Las fichas de propiedades nuevas se generan al primer acceso.
+- Solo se muestran los elementos **publicados**; los borradores solo los ve quien inició sesión.
+- «Información del negocio» (teléfono, correo, dirección, horario, coordenadas, redes, nombre, WhatsApp) y «Textos de las páginas» tienen respaldo: un campo vacío usa el valor de `lib/site-config.ts` / `lib/content.ts`, que quedan como valores por defecto. En «Configuración» se sube el logo; sin logo se ve el logotipo tipográfico.
+- Con la base vacía el sitio funciona: las secciones sin contenido se ocultan y el inicio muestra una sola imagen fija.
+- Las solicitudes del formulario se guardan en «Solicitudes» (con una huella de la IP, nunca la IP) y se limitan a 5 cada 10 minutos por IP.
+
+### Datos de demostración
+
+Mientras llega el contenido real, en el inicio del panel aparece el botón **«Cargar datos de demostración»** (solo si no hay ninguna propiedad). Crea zonas, servicios, 10 propiedades publicadas, galería y diapositivas a partir de `lib/sample-data.ts`. Si no puede descargar las fotos de ejemplo, usa un degradado con los colores de la marca. También se puede llamar con sesión: `POST /api/cms/seed-demo`.
+
+> **Antes del lanzamiento hay que borrar los datos de demostración** (propiedades, zonas, servicios, galería, diapositivas e imágenes) y cargar los reales.
+
+### Variables de entorno
+
+| Variable | Para qué |
+| --- | --- |
+| `DATABASE_URL` | Conexión a Postgres (obligatoria: sin ella la app no arranca) |
+| `PAYLOAD_SECRET` | Secreto de Payload y sal de la huella de IP (obligatoria) |
+| `ADMIN_EMAIL` | Único correo que puede crear la primera cuenta del panel |
+| `BLOB_READ_WRITE_TOKEN` | Imágenes en Vercel Blob; sin él se guardan en `/media` (solo local) |
+| `NEXT_PUBLIC_SITE_URL` | URL pública del sitio |
+| `RESEND_API_KEY`, `LEADS_NOTIFY_TO`, `LEADS_NOTIFY_FROM` | Aviso por correo de cada solicitud (opcional) |
 
 | Comando | Qué hace |
 | --- | --- |
@@ -30,7 +57,7 @@ El sitio queda disponible en http://localhost:3000. Funciona **sin configurar na
 | `npm run build` y `npm start` | Compilación y servidor de producción |
 | `npm run lint` | ESLint |
 | `npm run typecheck` | Comprobación de tipos de TypeScript |
-| `npm test` | Pruebas (vitest): filtros, validación del formulario, WhatsApp y API de solicitudes |
+| `npm test` | Pruebas (vitest): filtros, mapeo de datos, validación del formulario, WhatsApp y API de solicitudes |
 
 ## Revisión automática (CI)
 
@@ -52,13 +79,15 @@ components/
   properties/  PropertyCard, PropertyCatalog (variantes compacta y completa), FilterControls, PropertyGallery
   ui/          Button, SectionHeading, Logo, Lightbox, SmartImage, SocialIcon
 lib/
-  site-config.ts   ⚠️ Datos de la empresa (teléfono, correo, dirección, redes): REEMPLAZAR
-  sample-data.ts   Propiedades, zonas, servicios y galería de ejemplo
-  data/index.ts    Capa de acceso a datos (sample-data hoy, Supabase en la fase 2)
+  site-config.ts   Valores por defecto de la información del negocio y lo estructural (url, menú)
+  sample-data.ts   Datos de ejemplo: solo para el sembrado de demostración y las pruebas
+  seed.ts          seedDemo: carga los datos de demostración
+  data/index.ts    Lectura de la base con la Local API de Payload
+  data/map.ts      Funciones puras documento → tipos del sitio (probadas)
   filters.ts       Búsqueda, filtros, orden y sincronización con la URL (funciones puras y probadas)
   lead-schema.ts   Validación del formulario, compartida entre cliente y servidor
   seo.ts · format.ts · normalize.ts · types.ts
-tests/  filters, lead-schema, whatsapp y solicitudes (.test.ts)
+tests/  filters, map, lead-schema, whatsapp y solicitudes (.test.ts)
 ```
 
 ## Diseño
@@ -111,30 +140,25 @@ Son los servicios de la tarjeta del cliente, divididos según si se muestran con
 
 La galería tiene solo dos categorías con imágenes: **jardines** y **propiedades**. En la fase 2 el administrador subirá las fotos a una de las dos. Las descripciones de los servicios son propuestas y hay que validarlas con el cliente.
 
-**WhatsApp:** el botón flotante y las consultas de servicios abren `wa.me` con un mensaje listo. Falta el número en `siteConfig.whatsapp`; mientras esté vacío WhatsApp abre el selector de contacto. Los textos del negocio están en `lib/content.ts`.
+**WhatsApp:** el botón flotante y las consultas de servicios abren `wa.me` con un mensaje listo. El número se escribe en el panel («Información del negocio»); mientras esté vacío WhatsApp abre el selector de contacto.
 
 ## Formulario de solicitud
 
-`POST /api/solicitudes` valida los datos e ignora las solicitudes de bots (campo honeypot y envíos en menos de 3 s) y rechaza cuerpos de más de 10 000 caracteres (413).
+`POST /api/solicitudes` valida los datos e ignora las solicitudes de bots (campo honeypot y envíos en menos de 3 s) y rechaza cuerpos de más de 10 000 caracteres (413). Después guarda la solicitud en la colección `leads` (429 si la misma IP hizo 5 en los últimos 10 minutos; 500 si no se pudo guardar).
 
 - **Con** `RESEND_API_KEY`: envía un correo a `LEADS_NOTIFY_TO`. El dominio remitente de `LEADS_NOTIFY_FROM` debe estar verificado en Resend.
 - **Sin** `RESEND_API_KEY`: registra en la consola solo el servicio y el origen; los logs no guardan datos personales.
 
-> ⚠️ En la fase 1 las solicitudes **no se guardan** en ninguna base de datos. Si se publica el sitio sin configurar Resend, las solicitudes se pierden. Configura Resend antes de publicar.
+Las solicitudes quedan guardadas aunque no haya Resend; el correo es solo un aviso.
 
 ## Desplegar en Vercel
 
 1. Importa el repositorio en Vercel; detecta Next.js automáticamente.
-2. Configura las variables de entorno: `NEXT_PUBLIC_SITE_URL`, `RESEND_API_KEY`, `LEADS_NOTIFY_TO` y `LEADS_NOTIFY_FROM`.
-3. Despliega. Las páginas son estáticas, salvo `/api/solicitudes`.
+2. Configura las variables de entorno de la tabla de arriba. `vercel-build` aplica las migraciones antes de compilar.
+3. Despliega. Las páginas se generan desde la base y se refrescan al editar en el panel.
 
-## Contenido por reemplazar antes de publicar
+## Antes de publicar
 
-- [ ] Teléfono, correo, dirección, horario, coordenadas y redes en `lib/site-config.ts`.
-- [ ] Logo real del cliente en `components/ui/Logo.tsx` (hoy es un logotipo tipográfico provisional).
-- [ ] Fotos: las de `lib/sample-data.ts` son de Unsplash y de ejemplo. Si una no carga, `SmartImage` muestra un marcador con los colores de la marca.
-- [ ] Propiedades y precios reales (los actuales son ficticios). En la fase 2 se cargarán desde el panel.
-
-## Preparado para las siguientes fases
-
-- **Fase 2:** reemplazar el interior de las funciones de `lib/data/index.ts` por consultas a Supabase. Los tipos de `lib/types.ts` ya reflejan las futuras tablas, y los componentes no cambian. La API de solicitudes guardará además en la tabla `leads`. `robots.ts` ya excluye `/admin`.
+- [ ] Borrar los datos de demostración y cargar propiedades, zonas, servicios y fotos reales desde el panel.
+- [ ] Completar «Información del negocio» (teléfono, correo, dirección, horario, coordenadas, redes, WhatsApp) y subir el logo en «Configuración».
+- [ ] Revisar los textos en «Textos de las páginas».

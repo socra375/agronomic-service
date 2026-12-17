@@ -1,11 +1,17 @@
+import config from "@payload-config";
+import { createHash } from "node:crypto";
 import { NextResponse } from "next/server";
+import { getPayload } from "payload";
+import { getBusiness } from "@/lib/data";
 import { leadSchema } from "@/lib/lead-schema";
-import { siteConfig } from "@/lib/site-config";
+
+const MAX_PER_WINDOW = 5;
+const WINDOW_MS = 10 * 60 * 1000;
 
 /**
  * POST /api/solicitudes
- * Fase 1: valida y avisa por correo con Resend, si hay API key.
- * Fase 2: además guardará la solicitud en la tabla `leads` de Supabase.
+ * Valida, limita por IP (5 cada 10 minutos), guarda la solicitud en `leads` y avisa por correo
+ * con Resend si hay API key. De la IP solo se guarda un hash con sal: nunca en claro.
  */
 export async function POST(request: Request) {
   const text = await request.text();
@@ -24,7 +30,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ ok: true });
   }
 
-  // shortcut: filtro barato contra bots (tiempo medido en el cliente, sin comparar relojes); límite real por IP en la fase 2 con la base de datos.
+  // Filtro barato contra bots: tiempo medido en el cliente, sin comparar relojes.
   const elapsedMs = (body as { elapsedMs?: unknown } | null)?.elapsedMs;
   if (typeof elapsedMs === "number" && elapsedMs < 3000) {
     return NextResponse.json({ ok: true });
@@ -42,6 +48,38 @@ export async function POST(request: Request) {
 
   const { website: _honeypot, ...lead } = parsed.data;
   void _honeypot;
+
+  const ip = request.headers.get("x-forwarded-for")?.split(",")[0].trim() || "desconocida";
+  const ipHash = createHash("sha256").update(ip + process.env.PAYLOAD_SECRET).digest("hex");
+
+  try {
+    const payload = await getPayload({ config });
+    const recent = await payload.count({
+      collection: "leads",
+      overrideAccess: true,
+      where: { ipHash: { equals: ipHash }, createdAt: { greater_than: new Date(Date.now() - WINDOW_MS).toISOString() } },
+    });
+    if (recent.totalDocs >= MAX_PER_WINDOW) {
+      return NextResponse.json({ ok: false, error: "Demasiadas solicitudes. Intenta de nuevo en unos minutos." }, { status: 429 });
+    }
+    await payload.create({
+      collection: "leads",
+      overrideAccess: true,
+      data: {
+        name: lead.name,
+        phone: lead.phone,
+        email: lead.email || undefined,
+        service: lead.service,
+        message: lead.message || undefined,
+        source: lead.source || undefined,
+        ipHash,
+      },
+    });
+  } catch (err) {
+    // Solo el tipo de error: el mensaje podría incluir datos personales.
+    console.error("[solicitudes] No se pudo guardar la solicitud:", err instanceof Error ? err.name : "error");
+    return NextResponse.json({ ok: false, error: "No pudimos guardar tu solicitud. Inténtalo de nuevo o llámanos." }, { status: 500 });
+  }
 
   const apiKey = process.env.RESEND_API_KEY;
   if (!apiKey) {
@@ -65,7 +103,7 @@ export async function POST(request: Request) {
       headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
       body: JSON.stringify({
         from: process.env.LEADS_NOTIFY_FROM ?? "Agronomic Service <onboarding@resend.dev>",
-        to: (process.env.LEADS_NOTIFY_TO ?? siteConfig.contact.email).split(",").map((s) => s.trim()),
+        to: (process.env.LEADS_NOTIFY_TO ?? (await getBusiness()).email).split(",").map((s) => s.trim()),
         ...(lead.email ? { reply_to: lead.email } : {}),
         subject: `Nueva solicitud: ${lead.service} · ${lead.name}`,
         html: `<h2 style="font-family:Georgia,serif;color:#1F3A2B">Nueva solicitud desde el sitio web</h2>
@@ -74,14 +112,11 @@ ${rows.map(([k, v]) => `<tr><td style="font-weight:bold;border-bottom:1px solid 
 </table>`,
       }),
     });
-    if (!res.ok) {
-      console.error("[solicitudes] Resend respondió", res.status, await res.text());
-      return NextResponse.json({ ok: false, error: "No pudimos enviar tu solicitud. Inténtalo de nuevo o llámanos." }, { status: 502 });
-    }
+    if (!res.ok) console.error("[solicitudes] Resend respondió", res.status);
   } catch (err) {
-    console.error("[solicitudes] Error al enviar el correo", err);
-    return NextResponse.json({ ok: false, error: "No pudimos enviar tu solicitud. Inténtalo de nuevo o llámanos." }, { status: 502 });
+    console.error("[solicitudes] Error al enviar el correo:", err instanceof Error ? err.name : "error");
   }
+  // Ya está guardada: un fallo del aviso no debe hacer que el cliente reenvíe (duplicaría la solicitud).
 
   return NextResponse.json({ ok: true });
 }

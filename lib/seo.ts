@@ -1,30 +1,29 @@
 import { propertyTypeLabels } from "./filters";
 import { siteConfig } from "./site-config";
-import type { Property } from "./types";
+import type { Business, Property } from "./types";
 
 export function absoluteUrl(path = "/") {
   return new URL(path, siteConfig.url).toString();
 }
 
-export function localBusinessJsonLd() {
-  const { contact } = siteConfig;
+export function localBusinessJsonLd(business: Business) {
   return {
     "@context": "https://schema.org",
     "@type": ["LocalBusiness", "RealEstateAgent"],
-    name: siteConfig.name,
-    description: siteConfig.description,
+    name: business.name,
+    description: business.description,
     url: siteConfig.url,
-    telephone: contact.phone,
-    email: contact.email,
+    telephone: business.phone,
+    email: business.email,
     areaServed: { "@type": "Country", name: "República Dominicana" },
-    address: { "@type": "PostalAddress", addressLocality: contact.address, addressCountry: "DO" },
-    geo: { "@type": "GeoCoordinates", latitude: contact.lat, longitude: contact.lng },
-    sameAs: siteConfig.social.map((s) => s.href),
+    address: { "@type": "PostalAddress", addressLocality: business.address, addressCountry: "DO" },
+    geo: { "@type": "GeoCoordinates", latitude: business.lat, longitude: business.lng },
+    sameAs: business.social.map((s) => s.href),
     knowsAbout: ["Diseño de jardines", "Paisajismo", "Bienes raíces"],
   };
 }
 
-export function propertyJsonLd(p: Property) {
+export function propertyJsonLd(p: Property, businessName: string) {
   return {
     "@context": "https://schema.org",
     "@type": p.type === "apartamento" ? "Apartment" : p.type === "solar" || p.type === "finca" ? "Place" : "House",
@@ -40,8 +39,9 @@ export function propertyJsonLd(p: Property) {
       "@type": "Offer",
       price: p.price,
       priceCurrency: "DOP",
+      availability: p.availability === "disponible" ? "https://schema.org/InStock" : p.availability === "reservada" ? "https://schema.org/LimitedAvailability" : "https://schema.org/SoldOut",
       businessFunction: p.operation === "venta" ? "http://purl.org/goodrelations/v1#Sell" : "http://purl.org/goodrelations/v1#LeaseOut",
-      seller: { "@type": "Organization", name: siteConfig.name },
+      seller: { "@type": "Organization", name: businessName },
     },
   };
 }

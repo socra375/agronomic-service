@@ -19,6 +19,25 @@ jobs:
     name: Lint, tipos, pruebas y build
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: agronomic
+          POSTGRES_PASSWORD: agronomic_ci
+          POSTGRES_DB: agronomic
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U agronomic"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    # Valores de prueba: solo existen dentro del job.
+    env:
+      DATABASE_URL: postgres://agronomic:agronomic_ci@localhost:5432/agronomic
+      PAYLOAD_SECRET: ci-test-secret
+      ADMIN_EMAIL: admin@example.com
     steps:
       - uses: actions/checkout@v4
 
@@ -38,6 +57,9 @@ jobs:
 
       - name: Pruebas
         run: npm test
+
+      - name: Migraciones
+        run: npx payload migrate
 
       - name: Build
         run: npm run build

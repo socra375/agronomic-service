@@ -1,5 +1,6 @@
 import { ArrowUpRight, ClipboardCheck, Flower2, Lightbulb, Sprout, Trees, type LucideIcon } from "lucide-react";
 import Link from "next/link";
+import { formatServicePrice } from "@/lib/format";
 import type { Heading } from "@/lib/types";
 import type { Service, ServiceIcon } from "@/lib/types";
 import { ButtonLink } from "../ui/Button";
@@ -17,6 +18,7 @@ export const serviceIcons: Record<ServiceIcon, LucideIcon> = {
 /** Servicios con portafolio de fotos: Jardinería y Diseños Ornamentales. */
 export function Services({ content, services }: { content: Heading; services: Service[] }) {
   const portfolio = services.filter((s) => s.mode === "portafolio");
+  if (!portfolio.length) return null;
 
   return (
     <section id="servicios" aria-labelledby="servicios-titulo" className="py-24 sm:py-32">
@@ -51,6 +53,7 @@ export function Services({ content, services }: { content: Heading; services: Se
                   <div className="flex flex-1 flex-col p-8 sm:p-10">
                     <h3 className="text-4xl">{s.title}</h3>
                     <p className="mt-3 text-lg leading-relaxed text-gris">{s.description}</p>
+                    {s.priceFrom != null && <p className="mt-3 font-serif text-2xl font-semibold text-bosque">{formatServicePrice(s)}</p>}
                     <ul className="mt-6 flex flex-wrap gap-2">
                       {s.includes.map((item) => (
                         <li key={item} className="rounded-full bg-arena px-3.5 py-1.5 text-sm font-semibold text-bosque">

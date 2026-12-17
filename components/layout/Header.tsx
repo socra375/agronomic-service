@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { siteConfig } from "@/lib/site-config";
+import type { Business, PropertyImage } from "@/lib/types";
 import { Logo } from "../ui/Logo";
 import { ButtonLink } from "../ui/Button";
 
@@ -12,7 +13,7 @@ import { ButtonLink } from "../ui/Button";
  * Header fijo. En la portada es transparente sobre el hero y se vuelve sólido al bajar;
  * en el resto de páginas es sólido desde el inicio.
  */
-export function Header() {
+export function Header({ business, logo }: { business: Pick<Business, "name" | "phone" | "phoneHref">; logo?: PropertyImage }) {
   const pathname = usePathname();
   const overHero = pathname === "/";
   const [scrolled, setScrolled] = useState(false);
@@ -51,8 +52,8 @@ export function Header() {
       }`}
     >
       <div className={`container-site flex items-center justify-between transition-all duration-500 ${solid ? "h-18" : "h-22"}`}>
-        <Link href="/" aria-label={`${siteConfig.name}, ir al inicio`} className="rounded-sm">
-          <Logo tone={solid ? "dark" : "light"} />
+        <Link href="/" aria-label={`${business.name}, ir al inicio`} className="rounded-sm">
+          <Logo tone={solid ? "dark" : "light"} logo={logo} />
         </Link>
 
         <nav aria-label="Principal" className="hidden xl:block">
@@ -112,8 +113,8 @@ export function Header() {
           <ButtonLink href={siteConfig.cta.href} size="lg" className="mt-10 w-full" onClick={() => setOpen(false)}>
             {siteConfig.cta.label}
           </ButtonLink>
-          <a href={siteConfig.contact.phoneHref} className="mt-6 text-center text-sm font-semibold text-tinta">
-            {siteConfig.contact.phone}
+          <a href={business.phoneHref} className="mt-6 text-center text-sm font-semibold text-tinta">
+            {business.phone}
           </a>
         </nav>
       </div>

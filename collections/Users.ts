@@ -1,0 +1,18 @@
+import type { CollectionConfig } from "payload";
+import { isAuthed } from "./access";
+import { assertFirstUserAllowed } from "./admin-guard";
+
+export const Users: CollectionConfig = {
+  slug: "users",
+  labels: { singular: "Usuario", plural: "Usuarios" },
+  auth: true,
+  admin: {
+    group: "Ajustes",
+    useAsTitle: "name",
+    description: "Las personas que pueden entrar a este panel.",
+    defaultColumns: ["name", "email", "updatedAt"],
+  },
+  access: { read: isAuthed, create: isAuthed, update: isAuthed, delete: isAuthed },
+  hooks: { beforeChange: [assertFirstUserAllowed] },
+  fields: [{ name: "name", label: "Nombre", type: "text" }],
+};

@@ -1,8 +1,14 @@
+import type { PropertyImage } from "@/lib/types";
+import { SmartImage } from "./SmartImage";
+
 /**
- * Logo tipográfico provisional. REEMPLAZAR por el logo real del cliente
- * (la presentación indica que existe, pero no se entregó el archivo).
+ * Logo del cliente (Configuración → Logo en el panel). Mientras no lo suba, se muestra
+ * este logotipo tipográfico provisional.
  */
-export function Logo({ tone = "dark", className = "" }: { tone?: "dark" | "light"; className?: string }) {
+export function Logo({ tone = "dark", className = "", logo }: { tone?: "dark" | "light"; className?: string; logo?: PropertyImage }) {
+  if (logo) {
+    return <SmartImage src={logo.src} alt={logo.alt} width={240} height={72} priority className={`h-11 w-auto object-contain ${className}`} />;
+  }
   const main = tone === "light" ? "text-marfil" : "text-bosque";
   const sub = tone === "light" ? "text-dorado-claro" : "text-dorado-oscuro";
   return (

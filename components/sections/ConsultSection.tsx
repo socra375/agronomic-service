@@ -1,3 +1,5 @@
+import { getBusiness } from "@/lib/data";
+import { formatServicePrice } from "@/lib/format";
 import type { Heading, Service } from "@/lib/types";
 import { waLink } from "@/lib/whatsapp";
 import { buttonClasses } from "../ui/Button";
@@ -5,8 +7,10 @@ import { SectionHeading } from "../ui/SectionHeading";
 import { serviceIcons } from "./Services";
 
 /** Servicios sin portafolio de fotos (Mantenimiento, Supervisión y Asesoría Técnica): se atienden por WhatsApp. */
-export function ConsultSection({ content, services }: { content: Heading; services: Service[] }) {
+export async function ConsultSection({ content, services }: { content: Heading; services: Service[] }) {
   const consult = services.filter((s) => s.mode === "consulta");
+  if (!consult.length) return null;
+  const { whatsapp } = await getBusiness();
 
   return (
     <section id="asesoria" aria-labelledby="asesoria-titulo" className="bg-bosque py-24 text-marfil sm:py-32">
@@ -23,9 +27,10 @@ export function ConsultSection({ content, services }: { content: Heading; servic
                 <div>
                   <h3 className="text-2xl !text-marfil">{s.title}</h3>
                   <p className="mt-1 leading-relaxed text-salvia-claro">{s.description}</p>
+                  {s.priceFrom != null && <p className="mt-3 font-serif text-xl font-semibold text-dorado-claro">{formatServicePrice(s)}</p>}
                 </div>
                 <a
-                  href={waLink(`Hola, quiero consultar sobre ${s.title}.`)}
+                  href={waLink(whatsapp, `Hola, quiero consultar sobre ${s.title}.`)}
                   target="_blank"
                   rel="noopener noreferrer"
                   className={buttonClasses({ variant: "gold", className: "mt-auto self-start" })}

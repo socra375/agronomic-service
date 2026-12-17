@@ -1,12 +1,12 @@
 import { Clock, Mail, MapPin, Phone } from "lucide-react";
-import { siteConfig } from "@/lib/site-config";
+import { getBusiness } from "@/lib/data";
 import type { Heading } from "@/lib/types";
 import { SectionHeading } from "../ui/SectionHeading";
 import { RequestForm } from "./RequestForm";
 
 /** Sección «Solicitar» + «Contacto» de la portada. */
-export function RequestSection({ content, serviceOptions }: { content: Heading; serviceOptions: string[] }) {
-  const { contact } = siteConfig;
+export async function RequestSection({ content, serviceOptions }: { content: Heading; serviceOptions: string[] }) {
+  const contact = await getBusiness();
   const items = [
     { icon: Phone, label: "Teléfono", value: contact.phone, href: contact.phoneHref },
     { icon: Mail, label: "Correo", value: contact.email, href: `mailto:${contact.email}` },

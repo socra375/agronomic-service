@@ -4,7 +4,7 @@ import { Suspense } from "react";
 import { PropertyCard } from "@/components/properties/PropertyCard";
 import { CatalogFull } from "@/components/properties/PropertyCatalog";
 import { SectionHeading } from "@/components/ui/SectionHeading";
-import { getProperties, getZones } from "@/lib/data";
+import { getListedProperties, getZones } from "@/lib/data";
 
 export const metadata: Metadata = {
   title: "Propiedades en venta y alquiler",
@@ -14,7 +14,7 @@ export const metadata: Metadata = {
 };
 
 export default async function PropertiesPage() {
-  const [properties, zones] = await Promise.all([getProperties(), getZones()]);
+  const [properties, zones] = await Promise.all([getListedProperties(), getZones()]);
   const locations = zones.filter((z) => z.count > 0).map((z) => z.name);
 
   return (
@@ -41,6 +41,9 @@ export default async function PropertiesPage() {
         />
         <div className="mt-14">
           {/* useSearchParams requiere Suspense. El fallback muestra todo el catálogo sin JS (bueno para SEO). */}
+          {properties.length === 0 ? (
+            <p className="text-lg text-tinta">Pronto publicaremos nuevas propiedades. Mientras tanto, cuéntanos qué buscas desde el formulario de contacto.</p>
+          ) : (
           <Suspense
             fallback={
               <ul className="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
@@ -54,6 +57,7 @@ export default async function PropertiesPage() {
           >
             <CatalogFull properties={properties} locations={locations} />
           </Suspense>
+          )}
         </div>
       </div>
     </div>

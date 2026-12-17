@@ -8,6 +8,7 @@ import { SmartImage } from "../ui/SmartImage";
 /** Tarjetas de destino al estilo resort. Cada una abre el catálogo ya filtrado por zona. */
 export function ExploreByZone({ content, zones }: { content: Heading; zones: ZoneWithCount[] }) {
   const visible = zones.filter((z) => z.count > 0).slice(0, 6);
+  if (!visible.length) return null;
   return (
     <section aria-labelledby="zonas-titulo" className="bg-arena py-24 sm:py-32">
       <div className="container-site">
@@ -26,13 +27,15 @@ export function ExploreByZone({ content, zones }: { content: Heading; zones: Zon
                 href={`/propiedades?loc=${encodeURIComponent(z.name)}`}
                 className="group relative block aspect-[3/4] overflow-hidden rounded-[1.75rem] bg-bosque sm:aspect-[4/5]"
               >
-                <SmartImage
-                  src={z.image.src}
-                  alt={z.image.alt}
-                  fill
-                  sizes="(min-width: 1024px) 30vw, (min-width: 640px) 45vw, 78vw"
-                  className="object-cover transition-transform duration-[600ms] ease-(--ease-suave) group-hover:scale-[1.03]"
-                />
+                {z.image && (
+                  <SmartImage
+                    src={z.image.src}
+                    alt={z.image.alt}
+                    fill
+                    sizes="(min-width: 1024px) 30vw, (min-width: 640px) 45vw, 78vw"
+                    className="object-cover transition-transform duration-[600ms] ease-(--ease-suave) group-hover:scale-[1.03]"
+                  />
+                )}
                 <div className="absolute inset-0 bg-gradient-to-t from-noche/85 via-noche/10 to-transparent" aria-hidden />
                 <div className="absolute inset-x-0 bottom-0 p-7">
                   <p className="text-xs font-bold uppercase tracking-[0.2em] text-dorado-claro">{z.province}</p>

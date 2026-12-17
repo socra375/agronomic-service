@@ -9,16 +9,19 @@ import "./globals.css";
 import { Footer } from "@/components/layout/Footer";
 import { Header } from "@/components/layout/Header";
 import { WhatsAppButton } from "@/components/ui/WhatsAppButton";
+import { getBusiness, getSettings } from "@/lib/data";
 import { jsonLdScript, localBusinessJsonLd } from "@/lib/seo";
 import { siteConfig } from "@/lib/site-config";
 
-export const metadata: Metadata = {
+export async function generateMetadata(): Promise<Metadata> {
+  const business = await getBusiness();
+  return {
   metadataBase: new URL(siteConfig.url),
   title: {
-    default: `${siteConfig.name} · ${siteConfig.tagline}`,
-    template: `%s · ${siteConfig.shortName}`,
+    default: `${business.name} · ${business.tagline}`,
+    template: `%s · ${business.shortName}`,
   },
-  description: siteConfig.description,
+  description: business.description,
   keywords: [
     "diseño de jardines",
     "paisajismo República Dominicana",
@@ -34,13 +37,14 @@ export const metadata: Metadata = {
     type: "website",
     locale: siteConfig.locale,
     url: siteConfig.url,
-    siteName: siteConfig.name,
-    title: `${siteConfig.name} · ${siteConfig.tagline}`,
-    description: siteConfig.description,
+    siteName: business.name,
+    title: `${business.name} · ${business.tagline}`,
+    description: business.description,
   },
   twitter: { card: "summary_large_image" },
   robots: { index: true, follow: true },
-};
+  };
+}
 
 export const viewport: Viewport = {
   themeColor: "#1F3A2B",
@@ -48,11 +52,12 @@ export const viewport: Viewport = {
   initialScale: 1,
 };
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const [business, { logo }] = await Promise.all([getBusiness(), getSettings()]);
   return (
     <html lang="es-DO" suppressHydrationWarning>
       <head>
-        <script type="application/ld+json" dangerouslySetInnerHTML={jsonLdScript(localBusinessJsonLd())} />
+        <script type="application/ld+json" dangerouslySetInnerHTML={jsonLdScript(localBusinessJsonLd(business))} />
       </head>
       <body>
         <a
@@ -61,7 +66,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         >
           Saltar al contenido
         </a>
-        <Header />
+        <Header business={business} logo={logo} />
         <main id="contenido">{children}</main>
         <Footer />
         <WhatsAppButton />
