@@ -8,6 +8,7 @@ import "@fontsource/nunito-sans/latin-700.css";
 import "./globals.css";
 import { Footer } from "@/components/layout/Footer";
 import { Header } from "@/components/layout/Header";
+import { PreviewBar } from "@/components/layout/PreviewBar";
 import { WhatsAppButton } from "@/components/ui/WhatsAppButton";
 import { getBusiness, getSettings } from "@/lib/data";
 import { jsonLdScript, localBusinessJsonLd } from "@/lib/seo";
@@ -70,6 +71,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <main id="contenido">{children}</main>
         <Footer />
         <WhatsAppButton />
+        <PreviewBar />
       </body>
     </html>
   );

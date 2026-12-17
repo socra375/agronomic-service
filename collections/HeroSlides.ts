@@ -13,6 +13,8 @@ export const HeroSlides: CollectionConfig = {
     defaultColumns: ["title", "label", "order", "updatedAt"],
   },
   defaultSort: "order",
+  versions: { maxPerDoc: 25 },
+  trash: true,
   access: publicRead,
   hooks: revalidateHooks,
   fields: [

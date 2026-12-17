@@ -12,6 +12,8 @@ export const Gallery: CollectionConfig = {
     defaultColumns: ["image", "category", "featured", "shape", "order"],
   },
   defaultSort: "order",
+  versions: { maxPerDoc: 25 },
+  trash: true,
   access: publicRead,
   hooks: revalidateHooks,
   fields: [
