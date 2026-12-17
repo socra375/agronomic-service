@@ -9,8 +9,8 @@ export const businessDefaults = {
   tagline: "Diseño de jardines y bienes raíces",
   description:
     "Empresa dominicana de diseño de jardines y bienes raíces. Encuentra villas, casas y solares en República Dominicana y transforma tus exteriores con un jardín a medida.",
-  // REEMPLAZAR: número en formato internacional sin "+" ni espacios (ej. 18095551234). Vacío: WhatsApp abre el selector de contacto.
-  whatsapp: "",
+  // Formato internacional sin "+" ni espacios. Se puede cambiar desde el panel (Información del negocio).
+  whatsapp: "18296485755",
   contact: {
     phone: "+1 (809) 000-0000", // REEMPLAZAR
     email: "info@agronomicservice.com.do", // REEMPLAZAR
