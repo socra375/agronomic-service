@@ -28,7 +28,8 @@ jobs:
             echo "hay=true" >> "$GITHUB_OUTPUT"
           fi
 
-      # postgres:17 para que el cliente sea de la misma versión mayor que el servidor (Neon).
+      # postgres:18 porque el servidor de Neon es Postgres 18: pg_dump no puede volcar un servidor más nuevo que él.
+      # --schema=public: ahí están todos los datos del sitio; neon_auth (de la integración de Vercel) no se usa y el rol de solo lectura no tiene acceso.
       # El repositorio es público: los artifacts los puede bajar cualquiera, por eso solo se sube el volcado cifrado.
       - name: Volcar y cifrar la base
         if: steps.secreto.outputs.hay == 'true'
@@ -36,10 +37,10 @@ jobs:
         run: |
           fecha=$(date -u +%F)
           echo "fecha=$fecha" >> "$GITHUB_OUTPUT"
-          docker run --rm -e DATABASE_URL_BACKUP postgres:17 \
-            sh -c 'pg_dump "$DATABASE_URL_BACKUP" --format=custom --no-owner' > "respaldo-$fecha.dump"
+          docker run --rm -e DATABASE_URL_BACKUP postgres:18 \
+            sh -c 'pg_dump "$DATABASE_URL_BACKUP" --format=custom --no-owner --schema=public' > "respaldo-$fecha.dump"
           # Un volcado vacío o dañado no debe pasar por bueno.
-          docker run --rm -i postgres:17 pg_restore --list < "respaldo-$fecha.dump" > /dev/null
+          docker run --rm -i postgres:18 pg_restore --list < "respaldo-$fecha.dump" > /dev/null
           # La frase entra por stdin (no en la línea de comandos ni en el log).
           printf '%s' "$BACKUP_PASSPHRASE" | gpg --batch --yes --pinentry-mode loopback --symmetric --cipher-algo AES256 --passphrase-fd 0 -o "respaldo-$fecha.dump.gpg" "respaldo-$fecha.dump"
           rm -f "respaldo-$fecha.dump"
