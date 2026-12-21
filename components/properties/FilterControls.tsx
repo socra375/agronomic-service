@@ -238,11 +238,11 @@ export function PriceSelect({
 
 export function SortSelect({ value, onChange }: { value: SortKey; onChange: (v: SortKey) => void }) {
   return (
-    <div className="flex items-center gap-2">
+    <div className="flex min-w-0 items-center gap-2">
       <label htmlFor="orden" className="hidden text-sm font-semibold text-gris sm:block">
         Ordenar:
       </label>
-      <select id="orden" aria-label="Ordenar" className="field !min-h-11 !w-auto !py-2 text-sm" value={value} onChange={(e) => onChange(e.target.value as SortKey)}>
+      <select id="orden" aria-label="Ordenar" className="field !min-h-11 !w-auto min-w-0 max-w-full !py-2 text-sm" value={value} onChange={(e) => onChange(e.target.value as SortKey)}>
         {Object.entries(sortLabels).map(([v, label]) => (
           <option key={v} value={v}>
             {label}

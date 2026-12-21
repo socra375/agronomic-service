@@ -17,7 +17,7 @@ export function PropertyGallery({ images, title }: { images: PropertyImage[]; ti
 
   return (
     <>
-      <div className="grid gap-3 sm:h-[34rem] sm:grid-cols-4 sm:grid-rows-2">
+      <div className="grid grid-cols-1 gap-3 sm:h-[34rem] sm:grid-cols-4 sm:grid-rows-2">
         <button
           type="button"
           onClick={() => setOpen(0)}

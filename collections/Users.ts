@@ -5,7 +5,7 @@ import { assertFirstUserAllowed } from "./admin-guard";
 export const Users: CollectionConfig = {
   slug: "users",
   labels: { singular: "Usuario", plural: "Usuarios" },
-  auth: true,
+  auth: { cookies: { secure: process.env.NODE_ENV === "production", sameSite: "Lax" } },
   admin: {
     group: "Ajustes",
     useAsTitle: "name",

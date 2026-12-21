@@ -16,7 +16,7 @@ export async function ConsultSection({ content, services }: { content: Heading; 
     <section id="asesoria" aria-labelledby="asesoria-titulo" className="bg-bosque py-24 text-marfil sm:py-32">
       <div className="container-site">
         <SectionHeading id="asesoria-titulo" tone="light" {...content} />
-        <ul className="mt-12 grid gap-4 lg:grid-cols-3">
+        <ul className="mt-12 grid grid-cols-1 gap-4 lg:grid-cols-3">
           {consult.map((s) => {
             const Icon = serviceIcons[s.icon];
             return (

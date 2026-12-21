@@ -69,19 +69,19 @@ export default async function PropertyPage({ params }: { params: Promise<Params>
         <nav aria-label="Ruta de navegación" className="mb-6 text-sm text-gris">
           <ol className="flex flex-wrap items-center gap-2">
             <li>
-              <Link href="/" className="hover:text-bosque">
+              <Link href="/" className="inline-block py-1.5 hover:text-bosque">
                 Inicio
               </Link>
             </li>
             <li aria-hidden>/</li>
             <li>
-              <Link href="/propiedades" className="hover:text-bosque">
+              <Link href="/propiedades" className="inline-block py-1.5 hover:text-bosque">
                 Propiedades
               </Link>
             </li>
             <li aria-hidden>/</li>
             <li>
-              <Link href={`/propiedades?loc=${encodeURIComponent(p.location)}`} className="hover:text-bosque">
+              <Link href={`/propiedades?loc=${encodeURIComponent(p.location)}`} className="inline-block py-1.5 hover:text-bosque">
                 {p.location}
               </Link>
             </li>
@@ -118,7 +118,7 @@ export default async function PropertyPage({ params }: { params: Promise<Params>
 
         <PropertyGallery images={p.images} title={p.title} />
 
-        <div className="mt-16 grid gap-14 lg:grid-cols-12">
+        <div className="mt-16 grid grid-cols-1 gap-14 lg:grid-cols-12">
           <div className="lg:col-span-7 xl:col-span-8">
             <dl className="grid grid-cols-2 [&>*:last-child:nth-child(odd)]:col-span-2 sm:[&>*:last-child:nth-child(odd)]:col-span-1 gap-px overflow-hidden rounded-[1.25rem] bg-arena-borde ring-1 ring-arena-borde sm:grid-cols-3 lg:grid-cols-5">
               {facts.map((f) => (
@@ -149,7 +149,7 @@ export default async function PropertyPage({ params }: { params: Promise<Params>
               <h2 id="caracteristicas" className="mt-3 text-4xl">
                 Lo que incluye
               </h2>
-              <ul className="mt-6 grid gap-3 sm:grid-cols-2">
+              <ul className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2">
                 {p.features.map((f) => (
                   <li key={f} className="flex items-center gap-3 rounded-xl bg-papel px-4 py-3.5 font-semibold text-bosque ring-1 ring-arena-borde">
                     <span className="flex h-7 w-7 items-center justify-center rounded-full bg-salvia-claro">
@@ -205,7 +205,7 @@ export default async function PropertyPage({ params }: { params: Promise<Params>
                 </h2>
                 <p className="mt-2 text-sm text-salvia-claro">
                   O llámanos al{" "}
-                  <a href={business.phoneHref} className="font-bold text-marfil underline-offset-4 hover:underline">
+                  <a href={business.phoneHref} className="inline-block py-1 font-bold text-marfil underline-offset-4 hover:underline">
                     {business.phone}
                   </a>
                 </p>
@@ -239,7 +239,7 @@ export default async function PropertyPage({ params }: { params: Promise<Params>
             <h2 id="similares" className="mt-3 text-4xl sm:text-5xl">
               Propiedades similares
             </h2>
-            <ul className="mt-10 grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
+            <ul className="mt-10 grid grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-3">
               {similar.map((s) => (
                 <li key={s.id}>
                   <PropertyCard property={s} />

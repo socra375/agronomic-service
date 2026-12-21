@@ -16,7 +16,7 @@ const send = (body: unknown, elapsedMs = 5000, ip = "203.0.113.7, 10.0.0.1") =>
   POST(
     new Request("http://localhost/api/solicitudes", {
       method: "POST",
-      headers: { "x-forwarded-for": ip },
+      headers: { "x-forwarded-for": ip, "content-type": "application/json" },
       body: typeof body === "string" ? body : JSON.stringify({ ...(body as object), elapsedMs }),
     }),
   );
@@ -68,6 +68,12 @@ describe("POST /api/solicitudes", () => {
 
   it("responde 413 si el cuerpo supera 10 000 caracteres", async () => {
     expect((await send("x".repeat(10_001))).status).toBe(413);
+  });
+
+  it("responde 415 si el Content-Type no es JSON", async () => {
+    const res = await POST(new Request("http://localhost/api/solicitudes", { method: "POST", headers: { "content-type": "text/plain" }, body: JSON.stringify(valid) }));
+    expect(res.status).toBe(415);
+    expect(await res.json()).toEqual({ ok: false, error: "Formato no admitido." });
   });
 
   it("responde 400 con JSON roto", async () => {

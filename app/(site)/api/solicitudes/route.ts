@@ -14,6 +14,9 @@ const WINDOW_MS = 10 * 60 * 1000;
  * con Resend si hay API key. De la IP solo se guarda un hash con sal: nunca en claro.
  */
 export async function POST(request: Request) {
+  if (!request.headers.get("content-type")?.startsWith("application/json")) {
+    return NextResponse.json({ ok: false, error: "Formato no admitido." }, { status: 415 });
+  }
   const text = await request.text();
   if (text.length > 10_000) {
     return NextResponse.json({ ok: false, error: "Solicitud demasiado grande." }, { status: 413 });
@@ -49,7 +52,8 @@ export async function POST(request: Request) {
   const { website: _honeypot, ...lead } = parsed.data;
   void _honeypot;
 
-  const ip = request.headers.get("x-forwarded-for")?.split(",")[0].trim() || "desconocida";
+  // Vercel fija x-real-ip; el último valor de XFF lo añade el proxy, el primero lo puede falsificar el cliente.
+  const ip = request.headers.get("x-real-ip")?.trim() || request.headers.get("x-forwarded-for")?.split(",").at(-1)?.trim() || "desconocida";
   const ipHash = createHash("sha256").update(ip + process.env.PAYLOAD_SECRET).digest("hex");
 
   try {
