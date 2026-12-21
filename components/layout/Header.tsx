@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { siteConfig } from "@/lib/site-config";
+import type { NavItem } from "@/lib/nav";
 import type { Business, PropertyImage } from "@/lib/types";
 import { Logo } from "../ui/Logo";
 import { ButtonLink } from "../ui/Button";
@@ -13,7 +14,16 @@ import { ButtonLink } from "../ui/Button";
  * Header fijo. En la portada es transparente sobre el hero y se vuelve sólido al bajar;
  * en el resto de páginas es sólido desde el inicio.
  */
-export function Header({ business, logo }: { business: Pick<Business, "name" | "phone" | "phoneHref">; logo?: PropertyImage }) {
+export function Header({
+  business,
+  logo,
+  nav = siteConfig.nav,
+}: {
+  business: Pick<Business, "name" | "phone" | "phoneHref">;
+  logo?: PropertyImage;
+  /** Menú sin secciones vacías (ver `getNav`). */
+  nav?: readonly NavItem[];
+}) {
   const pathname = usePathname();
   const overHero = pathname === "/";
   const [scrolled, setScrolled] = useState(false);
@@ -58,7 +68,7 @@ export function Header({ business, logo }: { business: Pick<Business, "name" | "
 
         <nav aria-label="Principal" className="hidden xl:block">
           <ul className="flex items-center gap-8">
-            {siteConfig.nav.map((item) => (
+            {nav.map((item) => (
               <li key={item.href}>
                 <Link
                   href={item.href}
@@ -100,7 +110,7 @@ export function Header({ business, logo }: { business: Pick<Business, "name" | "
         className="h-[calc(100dvh-4.5rem)] overflow-y-auto border-t border-arena-borde bg-marfil xl:hidden"
       >
         <nav aria-label="Menú móvil" className="container-site flex flex-col py-8">
-          {siteConfig.nav.map((item) => (
+          {nav.map((item) => (
             <Link
               key={item.href}
               href={item.href}

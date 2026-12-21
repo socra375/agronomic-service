@@ -1,13 +1,13 @@
 import { Clock, Mail, MapPin, Phone } from "lucide-react";
 import Link from "next/link";
 import { siteConfig } from "@/lib/site-config";
-import { getBusiness, getSettings, getZones } from "@/lib/data";
+import { getBusiness, getNav, getSettings, getZones } from "@/lib/data";
 import { Logo } from "../ui/Logo";
 import { SocialIcon } from "../ui/SocialIcon";
 import { MapEmbed } from "./MapEmbed";
 
 export async function Footer() {
-  const [contact, { logo }, zones] = await Promise.all([getBusiness(), getSettings(), getZones()]);
+  const [contact, { logo }, zones, nav] = await Promise.all([getBusiness(), getSettings(), getZones(), getNav()]);
   const year = new Date().getFullYear();
 
   return (
@@ -40,7 +40,7 @@ export async function Footer() {
           <div>
             <p className="eyebrow eyebrow-light">Explora</p>
             <ul className="mt-5 space-y-3">
-              {siteConfig.nav.map((item) => (
+              {nav.map((item) => (
                 <li key={item.href}>
                   <Link href={item.href} className="inline-block py-0.5 transition hover:text-marfil">
                     {item.label}
