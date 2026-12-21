@@ -30,52 +30,59 @@ export function Services({ content, services }: { content: Heading; services: Se
           </ButtonLink>
         </div>
 
-        <ul className="mt-16 grid gap-8 lg:grid-cols-2">
-          {portfolio.map((s) => {
-            const Icon = serviceIcons[s.icon];
-            return (
-              <li key={s.id}>
-                <article className="group flex h-full flex-col overflow-hidden rounded-[2rem] bg-papel ring-1 ring-arena-borde">
-                  <div className="relative aspect-[16/10] overflow-hidden bg-arena">
-                    {s.image && (
-                      <SmartImage
-                        src={s.image.src}
-                        alt={s.image.alt}
-                        fill
-                        sizes="(min-width: 1024px) 45vw, 100vw"
-                        className="object-cover transition-transform duration-[600ms] ease-(--ease-suave) group-hover:scale-[1.03]"
-                      />
-                    )}
-                    <span className="absolute left-5 top-5 flex h-14 w-14 items-center justify-center rounded-full bg-marfil/95 text-bosque">
-                      <Icon className="h-6 w-6" strokeWidth={1.5} aria-hidden />
-                    </span>
-                  </div>
-                  <div className="flex flex-1 flex-col p-8 sm:p-10">
-                    <h3 className="text-4xl">{s.title}</h3>
-                    <p className="mt-3 text-lg leading-relaxed text-gris">{s.description}</p>
-                    {s.priceFrom != null && <p className="mt-3 font-serif text-2xl font-semibold text-bosque">{formatServicePrice(s)}</p>}
-                    <ul className="mt-6 flex flex-wrap gap-2">
-                      {s.includes.map((item) => (
-                        <li key={item} className="rounded-full bg-arena px-3.5 py-1.5 text-sm font-semibold text-bosque">
-                          {item}
-                        </li>
-                      ))}
-                    </ul>
-                    <div className="mt-auto flex flex-wrap items-center gap-x-6 gap-y-3 pt-8">
-                      <ButtonLink href="/#solicitar" variant="forest">
-                        Solicitar {s.title.toLowerCase()}
-                      </ButtonLink>
-                      <Link href="/#galeria" className="group/link inline-flex items-center gap-1.5 font-bold text-bosque">
-                        Ver fotos
-                        <ArrowUpRight className="h-4 w-4 transition group-hover/link:-translate-y-0.5 group-hover/link:translate-x-0.5" aria-hidden />
-                      </Link>
+        <div
+          tabIndex={0}
+          role="region"
+          aria-label="Servicios de jardinería y diseño: desliza para ver más"
+          className="no-scrollbar -mx-4 mt-16 snap-x snap-mandatory scroll-px-4 overflow-x-auto px-4 pb-2 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-dorado md:mx-0 md:snap-none md:overflow-visible md:px-0 md:pb-0"
+        >
+          <ul className="flex gap-5 md:grid md:gap-8 lg:grid-cols-2">
+            {portfolio.map((s) => {
+              const Icon = serviceIcons[s.icon];
+              return (
+                <li key={s.id} className="reveal w-[85%] shrink-0 snap-start md:w-auto">
+                  <article className="group flex h-full flex-col overflow-hidden rounded-[2rem] bg-papel ring-1 ring-arena-borde">
+                    <div className="relative aspect-[16/10] overflow-hidden bg-arena">
+                      {s.image && (
+                        <SmartImage
+                          src={s.image.src}
+                          alt={s.image.alt}
+                          fill
+                          sizes="(min-width: 1024px) 45vw, 100vw"
+                          className="object-cover transition-transform duration-[600ms] ease-(--ease-suave) group-hover:scale-[1.03]"
+                        />
+                      )}
+                      <span className="absolute left-5 top-5 flex h-14 w-14 items-center justify-center rounded-full bg-marfil/95 text-bosque">
+                        <Icon className="h-6 w-6" strokeWidth={1.5} aria-hidden />
+                      </span>
                     </div>
-                  </div>
-                </article>
-              </li>
-            );
-          })}
-        </ul>
+                    <div className="flex flex-1 flex-col p-8 sm:p-10">
+                      <h3 className="text-4xl">{s.title}</h3>
+                      <p className="mt-3 text-lg leading-relaxed text-gris">{s.description}</p>
+                      {s.priceFrom != null && <p className="mt-3 font-serif text-2xl font-semibold text-bosque">{formatServicePrice(s)}</p>}
+                      <ul className="mt-6 flex flex-wrap gap-2">
+                        {s.includes.map((item) => (
+                          <li key={item} className="rounded-full bg-arena px-3.5 py-1.5 text-sm font-semibold text-bosque">
+                            {item}
+                          </li>
+                        ))}
+                      </ul>
+                      <div className="mt-auto flex flex-wrap items-center gap-x-6 gap-y-3 pt-8">
+                        <ButtonLink href="/#solicitar" variant="forest">
+                          Solicitar {s.title.toLowerCase()}
+                        </ButtonLink>
+                        <Link href="/#galeria" className="group/link inline-flex items-center gap-1.5 font-bold text-bosque">
+                          Ver fotos
+                          <ArrowUpRight className="h-4 w-4 transition group-hover/link:-translate-y-0.5 group-hover/link:translate-x-0.5" aria-hidden />
+                        </Link>
+                      </div>
+                    </div>
+                  </article>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
       </div>
     </section>
   );

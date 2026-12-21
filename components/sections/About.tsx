@@ -17,7 +17,7 @@ export function About({
       <div className="container-site grid items-center gap-14 lg:grid-cols-12 lg:gap-20">
         <div className="lg:col-span-6">
           <SectionHeading id="nosotros-titulo" eyebrow={content.eyebrow} title={content.title} intro={content.intro} />
-          <ul className="mt-12 space-y-8">
+          <ul className="reveal mt-12 space-y-8">
             {content.values.map((v, i) => {
               const Icon = valueIcons[i % valueIcons.length];
               return (
@@ -35,7 +35,7 @@ export function About({
           </ul>
         </div>
 
-        <div className="relative lg:col-span-6">
+        <div className="reveal relative lg:col-span-6">
           <div className="relative aspect-[5/6] overflow-hidden rounded-[2rem] bg-arena sm:aspect-[4/3] lg:aspect-[5/6]">
             <SmartImage src={content.image.src} alt={content.image.alt} fill sizes="(min-width: 1024px) 45vw, 100vw" className="object-cover" />
           </div>

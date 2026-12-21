@@ -86,7 +86,7 @@ export function HeroSlideshow({ slides, children }: { slides: HeroSlide[]; child
       className={`hs relative isolate flex min-h-[100svh] flex-col overflow-hidden bg-noche ${reduced ? "hs--reduced" : ""}`}
     >
       {/* Fotos */}
-      <div className="absolute inset-0 -z-10">
+      <div className="hs-parallax absolute inset-0 -z-10">
         {slides.map((s, i) => {
           const state = i === index ? "is-active" : i === prev ? "is-leaving" : "";
           return (

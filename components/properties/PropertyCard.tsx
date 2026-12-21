@@ -12,7 +12,7 @@ export function PropertyCard({ property, priority = false, headingLevel = 3 }: {
   const isLand = p.type === "solar";
 
   return (
-    <article className="group relative flex h-full flex-col overflow-hidden rounded-[1.5rem] bg-papel shadow-[0_1px_0_rgb(31_58_43_/_0.06)] ring-1 ring-arena-borde transition-all duration-500 ease-(--ease-suave) hover:-translate-y-0.5 hover:shadow-[0_30px_60px_-30px_rgb(31_58_43_/_0.45)]">
+    <article className="reveal group relative flex h-full flex-col overflow-hidden rounded-[1.5rem] bg-papel shadow-[0_1px_0_rgb(31_58_43_/_0.06)] ring-1 ring-arena-borde transition-all duration-500 ease-(--ease-suave) hover:-translate-y-0.5 hover:shadow-[0_30px_60px_-30px_rgb(31_58_43_/_0.45)]">
       <div className="relative aspect-[4/3] overflow-hidden bg-arena">
         {cover && (
           <SmartImage

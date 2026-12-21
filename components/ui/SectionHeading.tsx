@@ -14,7 +14,7 @@ interface Props {
 export function SectionHeading({ eyebrow, title, intro, align = "left", tone = "dark", as: Tag = "h2", id }: Props) {
   const center = align === "center";
   return (
-    <div className={`max-w-2xl ${center ? "mx-auto text-center" : ""}`}>
+    <div className={`reveal max-w-2xl ${center ? "mx-auto text-center" : ""}`}>
       <p className={`eyebrow ${tone === "light" ? "eyebrow-light" : ""} ${center ? "justify-center" : ""}`}>{eyebrow}</p>
       <Tag
         id={id}
