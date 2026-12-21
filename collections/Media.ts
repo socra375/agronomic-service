@@ -27,5 +27,10 @@ export const Media: CollectionConfig = {
       },
     ],
   },
-  fields: [{ name: "alt", label: "Texto alternativo", type: "text", required: true, admin: { description: "Describe la foto en pocas palabras. Ayuda a personas con lector de pantalla y a Google." } }],
+  fields: [
+    { name: "alt", label: "Texto alternativo", type: "text", required: true, admin: { description: "Describe la foto en pocas palabras. Ayuda a personas con lector de pantalla y a Google." } },
+    // Lo añade el plugin de Vercel Blob cuando hay token. Se declara siempre para que el esquema
+    // (y las migraciones) sean iguales con y sin token; el plugin lo reemplaza por el suyo.
+    { name: "_objectKey", type: "text", admin: { hidden: true, readOnly: true } },
+  ],
 };
