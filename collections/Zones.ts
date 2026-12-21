@@ -8,7 +8,8 @@ export const Zones: CollectionConfig = {
   admin: {
     group: "Contenido del sitio",
     useAsTitle: "name",
-    description: "Las zonas donde tienes propiedades. Cada propiedad se asigna a una zona.",
+    description: "Las zonas donde tienes propiedades (por ejemplo, una ciudad o un sector). Cada propiedad se asigna a una zona y el sitio las usa para filtrar el catálogo. No tiene borrador: al guardar, el cambio se ve en el sitio.",
+    components: { beforeListTable: ["/components/admin/ListCards#ListCards"], Description: "/components/admin/NoDraftNotice#NoDraftDescription", edit: { SaveButton: "/components/admin/ConfirmSave#ConfirmSave" } },
     defaultColumns: ["name", "province", "order", "updatedAt"],
   },
   defaultSort: "order",

@@ -13,6 +13,7 @@ const units: [Intl.RelativeTimeFormatUnit, number][] = [
 /** «hace 3 horas». */
 export function timeAgo(iso: string, now = Date.now()) {
   const diff = new Date(iso).getTime() - now;
+  if (Math.abs(diff) < 60_000) return "hace un momento";
   const [unit, ms] = units.find(([, ms]) => Math.abs(diff) >= ms) ?? ["minute", 60_000];
   return rtf.format(Math.round(diff / ms), unit);
 }
@@ -88,7 +89,7 @@ export async function Dashboard({ payload, user }: ServerProps) {
   const quick: { label: string; href: string; Icon: LucideIcon; external?: boolean }[] = [
     { label: "Nueva propiedad", href: list("properties", "/create"), Icon: Plus },
     { label: "Subir fotos", href: list("gallery", "/create"), Icon: Images },
-    { label: "Editar textos de la página", href: `${admin}/globals/page-content`, Icon: PencilLine },
+    { label: "Editar textos de la página", href: `${admin}/editor`, Icon: PencilLine },
     { label: "Información del negocio", href: `${admin}/globals/business`, Icon: Settings },
     { label: "Archivos", href: list("media"), Icon: FolderOpen },
     { label: "Ver el sitio", href: "/", Icon: ExternalLink, external: true },

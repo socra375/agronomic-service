@@ -30,7 +30,7 @@ Solo se hace una vez, al estrenar el panel. **Solo funciona con el correo autori
 
 ![Pantalla para crear la primera cuenta](img/01-primera-cuenta.png)
 
-Después de esto, la pantalla de «crear cuenta» ya no vuelve a aparecer. Para que entre otra persona, créala en **Ajustes → Usuarios** (botón **Crear**).
+Después de esto, la pantalla de «crear cuenta» ya no vuelve a aparecer. Para que entre otra persona, créala en **Configuración → Usuarios** (botón **Crear**).
 
 ### Entrar cada día
 
@@ -78,7 +78,7 @@ Al entrar ves un resumen de tu sitio.
 
 **Últimos cambios** y **Últimas solicitudes:** lo más reciente, para retomar rápido donde lo dejaste.
 
-Más abajo está el menú de secciones. En pantallas pequeñas se abre con las tres rayitas de arriba a la izquierda.
+**El menú de la izquierda** tiene estas secciones: **Inicio**, **Editor de página**, **Propiedades**, **Servicios**, **Galería** (con **Diapositivas del inicio** debajo), **Zonas**, **Solicitudes** (con un número cuando hay nuevas), **Archivos** y **Configuración** (con **Información del negocio**, **Logo y ajustes** y **Usuarios**). Abajo del todo están **Ver el sitio** y salir. En pantallas pequeñas el menú se abre con las tres rayitas de arriba a la izquierda.
 
 ---
 
@@ -87,6 +87,10 @@ Más abajo está el menú de secciones. En pantallas pequeñas se abre con las t
 ### Ver la lista
 
 En el menú, entra a **Propiedades**. Puedes buscar por título y ordenar con las flechitas de cada columna.
+
+La lista se puede ver como **Tarjetas** (con la foto, el título y si está en **Borrador** o **Publicado**) o como **Tabla**. Elige con los botones **Tarjetas / Tabla** de arriba; el panel recuerda tu elección. Las tarjetas respetan la búsqueda, los filtros y las páginas. Las acciones sobre varias filas a la vez (seleccionar y borrar) están en la vista **Tabla**. Lo mismo vale para Servicios, Galería, Diapositivas del inicio y Zonas.
+
+![Propiedades en tarjetas](img/33-propiedades-tarjetas.png)
 
 ![Lista de propiedades](img/10-propiedades-lista.png)
 
@@ -242,7 +246,15 @@ Son los lugares donde tienes propiedades. Cada propiedad pertenece a una zona. E
 
 ## 7. Textos, información del negocio y logo
 
-Los tres están en el menú, en el grupo **Ajustes**. Aquí se pulsa **Guardar** (no hay borradores) y el cambio se ve enseguida. Cada uno guarda un historial de versiones por si hay que volver atrás.
+### Editor de página
+
+En el menú, **Editor de página** muestra cada parte del sitio (Inicio, Servicios, Asesoría, Catálogo, Zonas, Galería, Quiénes somos, Llamada a la acción y Solicitud de servicio) como una tarjeta con el texto que tiene ahora. Pulsa **Editar** en la tarjeta que quieras y se abre el formulario justo en esa sección. Más abajo hay accesos a **Diapositivas del inicio**, **Información del negocio** y **Logo y ajustes**, y arriba el botón **Ver en el sitio** (se abre en otra pestaña).
+
+![Editor de página](img/32-editor-pagina.png)
+
+**Importante:** estas secciones **no tienen borrador**. Lo que guardas se publica en el sitio de inmediato. Por eso el panel muestra un aviso amarillo arriba y, al pulsar **Guardar** sobre algo que ya existe, te pregunta «¿Guardar y publicar ahora?». Lo mismo ocurre en Galería, Diapositivas del inicio, Zonas, Información del negocio y Logo y ajustes. Si te equivocas, abre **Versiones** y vuelve a una anterior.
+
+Los tres formularios están en el menú: **Editor de página** (textos), y **Configuración** (negocio y logo). Cada uno guarda un historial de versiones.
 
 ### Textos de las páginas
 
@@ -269,12 +281,14 @@ Entra a **Configuración**. En **Logo** sube la imagen de tu logo y guarda. Mien
 
 ## 8. Solicitudes
 
-Cuando alguien llena el formulario del sitio, su mensaje llega a **Solicitudes**. Entra desde el menú o con **Ver solicitudes nuevas** en el inicio.
+Cuando alguien llena el formulario del sitio, su mensaje llega a **Solicitudes**. Entra desde el menú (el número naranja indica cuántas son nuevas) o con **Ver todas las solicitudes nuevas** en el inicio.
+
+En la lista, el **estado** tiene un color: **Nueva** (amarillo), **Atendida** (verde) y **Descartada** (gris), con cuánto hace que llegó («hace 2 horas»). Junto al teléfono hay dos botones: **Llamar** (abre el teléfono) y **WhatsApp** (abre una conversación en otra pestaña).
 
 ![Lista de solicitudes](img/29-solicitudes-lista.png)
 
 1. Abre la solicitud para ver el nombre, el teléfono, el correo, el servicio y el mensaje. Estos datos **no se pueden cambiar**.
-2. Contacta a la persona por el teléfono o el correo.
+2. Contacta a la persona con los botones **Llamar** o **WhatsApp** de arriba, o por el correo.
 3. Baja hasta **Estado** y elige:
    - **Nueva:** todavía no la has atendido.
    - **Atendida:** ya respondiste.
@@ -291,9 +305,9 @@ El número de «Solicitudes nuevas» del inicio baja cuando cambias el estado.
 
 - **Formatos permitidos:** JPG, PNG, WebP o AVIF.
 - **Tamaño máximo:** 8 MB por foto. Si pasa de ahí, el panel avisa «La imagen supera 8 MB»; reduce la foto e inténtalo otra vez.
-- **Todas las fotos subidas** quedan en **Archivos → Imágenes** y se pueden volver a elegir desde propiedades, servicios y galería.
+- **Todas las fotos subidas** quedan en **Archivos** y se pueden volver a elegir desde propiedades, servicios y galería.
 
-![Imágenes subidas](img/31-imagenes.png)
+![Archivos subidos](img/31-imagenes.png)
 
 **Consejos para que se vean bien:**
 

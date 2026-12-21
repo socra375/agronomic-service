@@ -15,7 +15,11 @@ const text = (
 export const Business: GlobalConfig = {
   slug: "business",
   label: "Información del negocio",
-  admin: { group: "Ajustes" },
+  admin: {
+    group: "Ajustes",
+    description: "Los datos de contacto que se ven en el sitio: teléfono, correo, dirección, horario y redes. El número de WhatsApp es al que llegan los mensajes de los botones del sitio.",
+    components: { elements: { Description: "/components/admin/NoDraftNotice#NoDraftDescription", SaveButton: "/components/admin/ConfirmSave#ConfirmSave" } },
+  },
   access: { read: () => true, update: ({ req }) => Boolean(req.user) },
   // Sin borradores: el sitio lee siempre el último guardado; el historial permite volver atrás.
   versions: { max: 25 },
