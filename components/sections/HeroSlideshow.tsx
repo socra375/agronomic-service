@@ -105,8 +105,8 @@ export function HeroSlideshow({ slides, children }: { slides: HeroSlide[]; child
           );
         })}
         {/* Sombra solo donde va el texto: abajo y a la izquierda, para que la foto se vea */}
-        <div className="absolute inset-0 bg-gradient-to-t from-noche/90 via-noche/45 to-noche/35" aria-hidden />
-        <div className="absolute inset-0 bg-gradient-to-r from-noche/55 via-noche/10 to-transparent" aria-hidden />
+        <div className="absolute inset-0 z-[3] bg-gradient-to-t from-noche/90 via-noche/45 to-noche/35" aria-hidden />
+        <div className="absolute inset-0 z-[3] bg-gradient-to-r from-noche/55 via-noche/10 to-transparent" aria-hidden />
       </div>
 
       <div className="container-site flex flex-1 flex-col justify-end pb-24 pt-32">
