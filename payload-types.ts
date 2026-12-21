@@ -138,7 +138,7 @@ export interface UserAuthOperations {
   };
 }
 /**
- * Las zonas donde tienes propiedades. Cada propiedad se asigna a una zona.
+ * Las zonas donde tienes propiedades (por ejemplo, una ciudad o un sector). Cada propiedad se asigna a una zona y el sitio las usa para filtrar el catálogo. No tiene borrador: al guardar, el cambio se ve en el sitio.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "zones".
@@ -161,7 +161,7 @@ export interface Zone {
   deletedAt?: string | null;
 }
 /**
- * Todas las fotos subidas. Se pueden elegir desde propiedades, servicios y galería. Formatos: JPG, PNG, WebP o AVIF. Tamaño máximo: 8 MB.
+ * Todas las fotos que has subido. Desde propiedades, servicios, galería y zonas eliges una de aquí o subes una nueva. Formatos: JPG, PNG, WebP o AVIF; máximo 8 MB. Borrar un archivo que está en uso hace que su foto desaparezca del sitio.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "media".
@@ -187,7 +187,7 @@ export interface Media {
   focalY?: number | null;
 }
 /**
- * Las casas, solares y fincas que se muestran en el sitio. «Borrador» no se ve en el sitio hasta que lo publiques.
+ * Las casas, solares y fincas del catálogo del sitio. Una propiedad en «Borrador» no se ve en el sitio hasta que pulses «Publicar cambios»; al publicar, aparece de inmediato.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "properties".
@@ -258,7 +258,7 @@ export interface Property {
   _status?: ('draft' | 'published') | null;
 }
 /**
- * Lo que ofreces. Despublicar oculta el servicio del sitio.
+ * Los servicios que ofreces, tal como se ven en la sección «Servicios» del sitio. Un servicio en «Borrador» no se ve hasta que pulses «Publicar cambios»; si lo despublicas, desaparece del sitio.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "services".
@@ -306,7 +306,7 @@ export interface Service {
   _status?: ('draft' | 'published') | null;
 }
 /**
- * Fotos de trabajos realizados. Las destacadas son las que se ven en la portada.
+ * Las fotos de la galería del sitio. Las que marques como «Destacar en la portada» se ven también en la portada. No tiene borrador: al guardar, el cambio se ve en el sitio.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "gallery".
@@ -338,7 +338,7 @@ export interface Gallery {
   deletedAt?: string | null;
 }
 /**
- * Las fotos grandes que rotan al inicio del sitio.
+ * Las fotos grandes que van pasando arriba, en la portada del sitio. No tiene borrador: al guardar, el cambio se ve en el sitio.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "hero-slides".
@@ -375,7 +375,7 @@ export interface HeroSlide {
   deletedAt?: string | null;
 }
 /**
- * Mensajes que llegan desde el formulario del sitio. Solo puedes cambiar el estado.
+ * Los mensajes de personas que llenan el formulario del sitio. Solo puedes cambiar el estado: márcala como atendida cuando respondas. No se ven en el sitio.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "leads".
@@ -397,7 +397,7 @@ export interface Lead {
   createdAt: string;
 }
 /**
- * Las personas que pueden entrar a este panel.
+ * Las personas que pueden entrar a este panel. Quien aparece aquí puede cambiar todo el contenido del sitio, así que crea cuentas solo para personas de confianza.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "users".
@@ -722,6 +722,8 @@ export interface PayloadMigrationsSelect<T extends boolean = true> {
   createdAt?: T;
 }
 /**
+ * Los datos de contacto que se ven en el sitio: teléfono, correo, dirección, horario y redes. El número de WhatsApp es al que llegan los mensajes de los botones del sitio.
+ *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "business".
  */
@@ -753,6 +755,8 @@ export interface Business {
   createdAt?: string | null;
 }
 /**
+ * Los títulos y los párrafos de cada parte del sitio. Cada sección tiene sus textos y, en algunas, una foto. Si dejas un texto vacío, el sitio usa el de siempre.
+ *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "page-content".
  */
@@ -820,6 +824,8 @@ export interface PageContent {
   createdAt?: string | null;
 }
 /**
+ * El logo que se ve arriba en el sitio. Si lo dejas vacío, el sitio muestra el nombre escrito en letras.
+ *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "settings".
  */

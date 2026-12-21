@@ -8,7 +8,8 @@ export const Gallery: CollectionConfig = {
   admin: {
     group: "Contenido del sitio",
     useAsTitle: "category",
-    description: "Fotos de trabajos realizados. Las destacadas son las que se ven en la portada.",
+    description: "Las fotos de la galería del sitio. Las que marques como «Destacar en la portada» se ven también en la portada. No tiene borrador: al guardar, el cambio se ve en el sitio.",
+    components: { beforeListTable: ["/components/admin/ListCards#ListCards"], Description: "/components/admin/NoDraftNotice#NoDraftDescription", edit: { SaveButton: "/components/admin/ConfirmSave#ConfirmSave" } },
     defaultColumns: ["image", "category", "featured", "shape", "order"],
   },
   defaultSort: "order",

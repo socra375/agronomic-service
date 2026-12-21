@@ -45,6 +45,7 @@ export default buildConfig({
     components: {
       Nav: "/components/admin/AdminNav#AdminNav",
       graphics: { Logo: "/components/admin/Brand#Logo", Icon: "/components/admin/Brand#Icon" },
+      views: { editor: { Component: "/components/admin/EditorView#EditorView", path: "/editor", exact: true } },
       beforeDashboard: ["/components/admin/DemoData#DemoData", "/components/admin/Dashboard#Dashboard"],
     },
   },

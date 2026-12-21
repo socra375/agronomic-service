@@ -9,7 +9,8 @@ export const HeroSlides: CollectionConfig = {
   admin: {
     group: "Contenido del sitio",
     useAsTitle: "title",
-    description: "Las fotos grandes que rotan al inicio del sitio.",
+    description: "Las fotos grandes que van pasando arriba, en la portada del sitio. No tiene borrador: al guardar, el cambio se ve en el sitio.",
+    components: { beforeListTable: ["/components/admin/ListCards#ListCards"], Description: "/components/admin/NoDraftNotice#NoDraftDescription", edit: { SaveButton: "/components/admin/ConfirmSave#ConfirmSave" } },
     defaultColumns: ["title", "label", "order", "updatedAt"],
   },
   defaultSort: "order",

@@ -23,7 +23,7 @@ export async function AdminNav({ payload, user, visibleEntities }: ServerProps &
 
   const all: (NavItem & { show: boolean })[] = [
     { label: "Inicio", href: admin, icon: "inicio", show: true },
-    { label: "Editor de página", href: glo("page-content"), icon: "editor", show: can("globals", "page-content") },
+    { label: "Editor de página", href: `${admin}/editor`, icon: "editor", match: [glo("page-content")], show: can("globals", "page-content") },
     { label: "Propiedades", href: col("properties"), icon: "propiedades", show: can("collections", "properties") },
     { label: "Servicios", href: col("services"), icon: "servicios", show: can("collections", "services") },
     {
@@ -48,7 +48,7 @@ export async function AdminNav({ payload, user, visibleEntities }: ServerProps &
       ],
     },
   ];
-  const items = all.filter((i) => i.show).map((i) => ({ label: i.label, href: i.href, icon: i.icon, badge: i.badge, children: i.children }));
+  const items = all.filter((i) => i.show).map((i) => ({ label: i.label, href: i.href, icon: i.icon, badge: i.badge, children: i.children, match: i.match }));
 
   return (
     <NavWrapper baseClass={base}>

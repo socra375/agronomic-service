@@ -36,7 +36,11 @@ const cta = { eyebrow: c.cta.eyebrow, title: c.cta.title };
 export const PageContent: GlobalConfig = {
   slug: "page-content",
   label: "Textos de las páginas",
-  admin: { group: "Ajustes" },
+  admin: {
+    group: "Ajustes",
+    description: "Los títulos y los párrafos de cada parte del sitio. Cada sección tiene sus textos y, en algunas, una foto. Si dejas un texto vacío, el sitio usa el de siempre.",
+    components: { elements: { Description: "/components/admin/NoDraftNotice#NoDraftDescription", SaveButton: "/components/admin/ConfirmSave#ConfirmSave" } },
+  },
   access: { read: () => true, update: ({ req }) => Boolean(req.user) },
   // Sin borradores: el sitio lee siempre el último guardado; el historial permite volver atrás.
   versions: { max: 25 },
