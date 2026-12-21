@@ -43,6 +43,9 @@ const nextConfig: NextConfig = {
   async headers() {
     return [
       { source: "/:path*", headers: securityHeaders },
+      // El panel y las APIs no deben indexarse.
+      { source: "/admin/:path*", headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }] },
+      { source: "/api/:path*", headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }] },
       // Sin CSP en el panel ni en su API: Payload necesita estilos y scripts en línea.
       { source: "/((?!admin(?:/|$)|api/cms(?:/|$)).*)", headers: [{ key: "Content-Security-Policy", value: csp }] },
     ];

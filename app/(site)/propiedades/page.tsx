@@ -23,7 +23,7 @@ export default async function PropertiesPage() {
         <nav aria-label="Ruta de navegación" className="mb-8 text-sm text-gris">
           <ol className="flex items-center gap-2">
             <li>
-              <Link href="/" className="hover:text-bosque">
+              <Link href="/" className="inline-block py-1.5 hover:text-bosque">
                 Inicio
               </Link>
             </li>
@@ -46,7 +46,7 @@ export default async function PropertiesPage() {
           ) : (
           <Suspense
             fallback={
-              <ul className="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
+              <ul className="grid grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-3">
                 {properties.map((p) => (
                   <li key={p.id}>
                     <PropertyCard property={p} />

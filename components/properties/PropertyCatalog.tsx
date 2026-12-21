@@ -61,7 +61,7 @@ function EmptyState({ onClear }: { onClear: () => void }) {
 /** `priorityCount`: tarjetas que se ven sin hacer scroll (solo en /propiedades). */
 function Grid({ items, priorityCount = 0, headingLevel = 3 }: { items: Property[]; priorityCount?: number; headingLevel?: 2 | 3 }) {
   return (
-    <ul className="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
+    <ul className="grid grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-3">
       {items.map((p, i) => (
         <li key={p.id}>
           <PropertyCard property={p} priority={i < priorityCount} headingLevel={headingLevel} />
@@ -149,7 +149,7 @@ export function CatalogFull({ properties, locations }: CatalogProps) {
           <p className="font-semibold text-bosque" aria-live="polite">
             {resultsLabel(results.length)}
           </p>
-          <div className="flex items-center gap-2">
+          <div className="flex min-w-0 max-w-full items-center gap-2">
             <button
               ref={openerRef}
               type="button"
@@ -238,7 +238,7 @@ export function CatalogCompact({ properties, locations }: CatalogProps) {
   return (
     <div>
       <div className="rounded-[1.5rem] bg-papel p-4 ring-1 ring-arena-borde sm:p-5">
-        <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-[1.4fr_1fr_1fr_1fr_auto]">
+        <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-[1.4fr_1fr_1fr_1fr_auto]">
           <SearchBox value={filters.q} onChange={(q) => onChange({ q })} id="buscar-portada" className="md:col-span-2 xl:col-span-1" />
           <LocationSelect id="portada-loc" value={filters.location} locations={locations} onChange={(location) => onChange({ location })} />
           <TypeSelect id="portada-tipo" value={filters.type} onChange={(type) => onChange({ type })} />

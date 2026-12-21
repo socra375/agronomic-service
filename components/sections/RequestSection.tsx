@@ -16,10 +16,10 @@ export async function RequestSection({ content, serviceOptions }: { content: Hea
 
   return (
     <section id="solicitar" aria-labelledby="solicitar-titulo" className="bg-arena py-24 sm:py-32">
-      <div className="container-site grid gap-14 lg:grid-cols-12 lg:gap-16">
+      <div className="container-site grid grid-cols-1 gap-14 lg:grid-cols-12 lg:gap-16">
         <div className="lg:col-span-5">
           <SectionHeading id="solicitar-titulo" {...content} />
-          <ul id="contacto" className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-1" aria-label="Datos de contacto">
+          <ul id="contacto" className="mt-12 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-1" aria-label="Datos de contacto">
             {items.map((it) => (
               <li key={it.label} className="flex gap-4">
                 <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-bosque text-dorado-claro">

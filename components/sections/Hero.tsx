@@ -14,7 +14,7 @@ import { HeroSlideshow } from "./HeroSlideshow";
 export function Hero({ content, slides, locations }: { content: { title: string; subtitle: string }; slides: HeroSlide[]; locations: string[] }) {
   return (
     <HeroSlideshow slides={slides}>
-      <div className="mt-6 grid gap-6 lg:grid-cols-[1fr_auto] lg:items-end">
+      <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-[1fr_auto] lg:items-end">
         <div className="max-w-xl">
           <h1 className="font-sans text-sm font-bold uppercase tracking-[0.2em] !text-dorado-claro">
             {content.title}

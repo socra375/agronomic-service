@@ -36,19 +36,19 @@ export async function Footer() {
           </ul>
         </div>
 
-        <div className="grid gap-10 sm:grid-cols-2 lg:col-span-4">
+        <div className="grid grid-cols-1 gap-10 sm:grid-cols-2 lg:col-span-4">
           <div>
             <p className="eyebrow eyebrow-light">Explora</p>
             <ul className="mt-5 space-y-3">
               {siteConfig.nav.map((item) => (
                 <li key={item.href}>
-                  <Link href={item.href} className="transition hover:text-marfil">
+                  <Link href={item.href} className="inline-block py-0.5 transition hover:text-marfil">
                     {item.label}
                   </Link>
                 </li>
               ))}
               <li>
-                <Link href={siteConfig.cta.href} className="transition hover:text-marfil">
+                <Link href={siteConfig.cta.href} className="inline-block py-0.5 transition hover:text-marfil">
                   Solicitar servicio
                 </Link>
               </li>
@@ -60,7 +60,7 @@ export async function Footer() {
             <ul className="mt-5 space-y-3">
               {zones.slice(0, 6).map((z) => (
                 <li key={z.name}>
-                  <Link href={`/propiedades?loc=${encodeURIComponent(z.name)}`} className="transition hover:text-marfil">
+                  <Link href={`/propiedades?loc=${encodeURIComponent(z.name)}`} className="inline-block py-0.5 transition hover:text-marfil">
                     {z.name}
                   </Link>
                 </li>
@@ -79,7 +79,7 @@ export async function Footer() {
             </p>
             <p className="flex gap-3">
               <Phone className="mt-1 h-4 w-4 shrink-0 text-dorado-claro" aria-hidden />
-              <a href={contact.phoneHref} className="transition hover:text-marfil">
+              <a href={contact.phoneHref} className="inline-block py-1 transition hover:text-marfil">
                 {contact.phone}
               </a>
             </p>
