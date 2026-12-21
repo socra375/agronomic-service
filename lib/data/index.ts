@@ -10,6 +10,7 @@ import { getPayload } from "payload";
 import { content as contentDefaults } from "../content";
 import { formatPrice } from "../format";
 import { isListed } from "../filters";
+import { homeSections, resolveSectionHref, visibleNav } from "../nav";
 import { normalize } from "../normalize";
 import { businessDefaults } from "../site-config";
 import type { Business, GalleryImage, HeroSlide, Property, Service, SiteSettings, Zone } from "../types";
@@ -96,6 +97,12 @@ export const getServices = cache(async (): Promise<Service[]> => {
   return docs.map(toService);
 });
 
+/** Qué secciones de servicios se ven en la portada, según los servicios publicados. */
+export const getHomeSections = cache(async () => homeSections(await getServices()));
+
+/** Menú principal sin enlaces a secciones vacías. */
+export const getNav = cache(async () => visibleNav(await getHomeSections()));
+
 export const getGallery = cache(async (): Promise<GalleryImage[]> => {
   const payload = await getPayload({ config });
   const { docs } = await payload.find({ collection: "gallery", sort: "order", ...all });
@@ -108,9 +115,10 @@ export const getGallery = cache(async (): Promise<GalleryImage[]> => {
  */
 export const getHeroSlides = cache(async (): Promise<HeroSlide[]> => {
   const payload = await getPayload({ config });
-  const [{ docs }, properties] = await Promise.all([
+  const [{ docs }, properties, sections] = await Promise.all([
     payload.find({ collection: "hero-slides", sort: "order", ...all }),
     getProperties(),
+    getHomeSections(),
   ]);
   const slides = docs.flatMap((d) => {
     const ref = typeof d.property === "object" ? d.property?.id : d.property;
@@ -118,9 +126,11 @@ export const getHeroSlides = cache(async (): Promise<HeroSlide[]> => {
     // Sin propiedad visible (en papelera, despublicada, vendida o alquilada) la diapositiva no se muestra:
     // su enlace llevaría a una ficha que no existe o que ya no se ofrece.
     if (ref != null && (!property || !isListed(property))) return [];
-    return toHeroSlide(d, property, formatPrice) ?? [];
+    const slide = toHeroSlide(d, property, formatPrice);
+    // Una diapositiva que apunta a «Servicios» sin servicios publicados lleva al formulario.
+    return slide ? { ...slide, href: resolveSectionHref(slide.href, sections) } : [];
   });
   if (slides.length) return slides;
   const [content, business] = await Promise.all([getContent(), getBusiness()]);
-  return [{ id: "h-inicio", title: business.tagline, image: content.about.image, label: business.shortName, href: "/#servicios" }];
+  return [{ id: "h-inicio", title: business.tagline, image: content.about.image, label: business.shortName, href: resolveSectionHref("/#servicios", sections) }];
 });
