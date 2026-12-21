@@ -9,6 +9,9 @@ async function revisar(page: Page) {
   expect(resumen, resumen.join("\n")).toEqual([]);
 }
 
+// Axe lee la opacidad calculada: con animaciones ligadas al scroll (.reveal) mediría un estado intermedio.
+test.use({ reducedMotion: "reduce" });
+
 test("portada", async ({ page }) => {
   await page.goto("/");
   await revisar(page);

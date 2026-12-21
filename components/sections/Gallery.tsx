@@ -74,7 +74,7 @@ export function Gallery({ content, images }: { content: Heading; images: Gallery
             className="mt-14 grid auto-rows-[15rem] grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4 lg:auto-rows-[14rem]"
           >
             {list.map((img, i) => (
-              <li key={img.id} className={shapeClass[img.shape ?? "square"]}>
+              <li key={img.id} className={`reveal ${shapeClass[img.shape ?? "square"]}`}>
                 <button
                   type="button"
                   onClick={() => setOpen(i)}
