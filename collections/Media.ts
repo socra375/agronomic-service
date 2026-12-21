@@ -4,7 +4,7 @@ import { revalidateHooks } from "./revalidate";
 
 export const Media: CollectionConfig = {
   slug: "media",
-  labels: { singular: "Imagen", plural: "Imágenes" },
+  labels: { singular: "Archivo", plural: "Archivos" },
   admin: {
     group: "Archivos",
     useAsTitle: "alt",

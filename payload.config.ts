@@ -40,7 +40,13 @@ export default buildConfig({
     user: "users",
     avatar: "default",
     meta: { titleSuffix: " · Agronomic Service" },
-    components: { beforeDashboard: ["/components/admin/DemoData#DemoData", "/components/admin/Dashboard#Dashboard"] },
+    // Tema claro fijo: la paleta está en app/(payload)/custom.scss.
+    theme: "light",
+    components: {
+      Nav: "/components/admin/AdminNav#AdminNav",
+      graphics: { Logo: "/components/admin/Brand#Logo", Icon: "/components/admin/Brand#Icon" },
+      beforeDashboard: ["/components/admin/DemoData#DemoData", "/components/admin/Dashboard#Dashboard"],
+    },
   },
   i18n: {
     supportedLanguages: { es },

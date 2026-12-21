@@ -4,6 +4,7 @@ import { handleServerFunctions, RootLayout } from "@payloadcms/next/layouts";
 import type { ServerFunctionClient } from "payload";
 import type { ReactNode } from "react";
 import { importMap } from "./admin/importMap.js";
+import { sans, serif } from "../(site)/fonts";
 import "./custom.scss";
 
 const serverFunction: ServerFunctionClient = async function (args) {
@@ -14,7 +15,7 @@ const serverFunction: ServerFunctionClient = async function (args) {
 export default function Layout({ children }: { children: ReactNode }) {
   return (
     <RootLayout config={config} importMap={importMap} serverFunction={serverFunction}>
-      {children}
+      <div className={`ag-fonts ${sans.variable} ${serif.variable}`}>{children}</div>
     </RootLayout>
   );
 }
