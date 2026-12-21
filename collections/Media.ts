@@ -8,7 +8,7 @@ export const Media: CollectionConfig = {
   admin: {
     group: "Archivos",
     useAsTitle: "alt",
-    description: "Todas las fotos subidas. Se pueden elegir desde propiedades, servicios y galería. Formatos: JPG, PNG, WebP o AVIF. Tamaño máximo: 8 MB.",
+    description: "Todas las fotos que has subido. Desde propiedades, servicios, galería y zonas eliges una de aquí o subes una nueva. Formatos: JPG, PNG, WebP o AVIF; máximo 8 MB. Borrar un archivo que está en uso hace que su foto desaparezca del sitio.",
     defaultColumns: ["filename", "alt", "updatedAt"],
   },
   access: publicRead,

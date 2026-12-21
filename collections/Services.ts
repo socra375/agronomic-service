@@ -17,7 +17,8 @@ export const Services: CollectionConfig = {
   admin: {
     group: "Contenido del sitio",
     useAsTitle: "title",
-    description: "Lo que ofreces. Despublicar oculta el servicio del sitio.",
+    description: "Los servicios que ofreces, tal como se ven en la sección «Servicios» del sitio. Un servicio en «Borrador» no se ve hasta que pulses «Publicar cambios»; si lo despublicas, desaparece del sitio.",
+    components: { beforeListTable: ["/components/admin/ListCards#ListCards"], },
     defaultColumns: ["title", "mode", "order", "_status", "updatedAt"],
     preview: () => `/api/preview?path=${encodeURIComponent("/#servicios")}`,
   },

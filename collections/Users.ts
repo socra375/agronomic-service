@@ -9,7 +9,7 @@ export const Users: CollectionConfig = {
   admin: {
     group: "Ajustes",
     useAsTitle: "name",
-    description: "Las personas que pueden entrar a este panel.",
+    description: "Las personas que pueden entrar a este panel. Quien aparece aquí puede cambiar todo el contenido del sitio, así que crea cuentas solo para personas de confianza.",
     defaultColumns: ["name", "email", "updatedAt"],
   },
   access: { read: isAuthed, create: isAuthed, update: isAuthed, delete: isAuthed },

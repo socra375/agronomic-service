@@ -12,7 +12,8 @@ export const Properties: CollectionConfig = {
   admin: {
     group: "Contenido del sitio",
     useAsTitle: "title",
-    description: "Las casas, solares y fincas que se muestran en el sitio. «Borrador» no se ve en el sitio hasta que lo publiques.",
+    description: "Las casas, solares y fincas del catálogo del sitio. Una propiedad en «Borrador» no se ve en el sitio hasta que pulses «Publicar cambios»; al publicar, aparece de inmediato.",
+    components: { beforeListTable: ["/components/admin/ListCards#ListCards"], },
     defaultColumns: ["title", "price", "operation", "zone", "availability", "_status", "updatedAt"],
     // Abre el sitio en modo borrador: se ve la ficha con los cambios aunque no estén publicados.
     preview: (doc) => (doc?.slug ? `/api/preview?path=${encodeURIComponent(`/propiedades/${doc.slug}`)}` : null),
