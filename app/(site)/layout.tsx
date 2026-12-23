@@ -4,6 +4,7 @@ import { sans, serif } from "./fonts";
 import { Footer } from "@/components/layout/Footer";
 import { Header } from "@/components/layout/Header";
 import { PreviewBar } from "@/components/layout/PreviewBar";
+import { RevealObserver } from "@/components/ui/RevealObserver";
 import { WhatsAppButton } from "@/components/ui/WhatsAppButton";
 import { getBusiness, getSettings } from "@/lib/data";
 import { jsonLdScript, localBusinessJsonLd } from "@/lib/seo";
@@ -67,6 +68,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <Footer />
         <WhatsAppButton />
         <PreviewBar />
+        <RevealObserver />
       </body>
     </html>
   );

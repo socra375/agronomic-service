@@ -17,7 +17,7 @@ const tabs: { value: GalleryCategory | "todas"; label: string }[] = [
 
 const shapeClass = {
   tall: "row-span-2",
-  wide: "sm:col-span-2",
+  wide: "md:col-span-2",
   square: "",
 };
 
@@ -70,11 +70,16 @@ export function Gallery({ content, images }: { content: Heading; images: Gallery
         </div>
 
         <div id="galeria-panel" role="tabpanel" aria-labelledby={`galeria-tab-${tab}`}>
-          <ul
-            className="mt-14 grid auto-rows-[15rem] grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4 lg:auto-rows-[14rem]"
+          {/* Móvil: fila horizontal con snap; md+: cuadrícula */}
+          <div
+            tabIndex={0}
+            role="region"
+            aria-label="Galería de proyectos: desliza para ver más"
+            className="no-scrollbar -mx-4 mt-14 snap-x snap-mandatory scroll-px-4 overflow-x-auto px-4 pb-2 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-dorado md:mx-0 md:snap-none md:overflow-visible md:px-0 md:pb-0"
           >
+          <ul className="flex gap-4 md:grid md:auto-rows-[15rem] md:grid-cols-2 lg:auto-rows-[14rem] lg:grid-cols-4">
             {list.map((img, i) => (
-              <li key={img.id} className={`reveal ${shapeClass[img.shape ?? "square"]}`}>
+              <li key={img.id} className={`reveal h-64 w-[80%] shrink-0 snap-start md:h-auto md:w-auto ${shapeClass[img.shape ?? "square"]}`}>
                 <button
                   type="button"
                   onClick={() => setOpen(i)}
@@ -96,6 +101,7 @@ export function Gallery({ content, images }: { content: Heading; images: Gallery
               </li>
             ))}
           </ul>
+          </div>
         </div>
       </div>
 

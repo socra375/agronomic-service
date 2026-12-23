@@ -5,7 +5,10 @@ import { SmartImage } from "../ui/SmartImage";
 export function CtaBand({ content }: { content: { eyebrow: string; title: string; image: PropertyImage } }) {
   return (
     <section aria-labelledby="cta-titulo" className="relative isolate overflow-hidden bg-bosque py-28 sm:py-36">
-      <SmartImage src={content.image.src} alt="" fill sizes="100vw" className="-z-10 object-cover" />
+      {/* Capa más alta que la sección para el paralaje */}
+      <div className="parallax-img absolute inset-x-0 -inset-y-[8%] -z-10" aria-hidden>
+        <SmartImage src={content.image.src} alt="" fill sizes="100vw" className="object-cover" />
+      </div>
       <div className="absolute inset-0 -z-10 bg-noche/65" aria-hidden />
       <div className="container-site text-center">
         <p className="eyebrow eyebrow-light justify-center">{content.eyebrow}</p>
