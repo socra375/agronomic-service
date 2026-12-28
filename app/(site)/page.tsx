@@ -10,7 +10,7 @@ import { Services } from "@/components/sections/Services";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { getContent, getGallery, getHeroSlides, getListedProperties, getServices, getZones } from "@/lib/data";
 import { homeGallery } from "@/lib/data/map";
-import { extraServiceOptions } from "@/lib/lead-schema";
+import { extraServiceOptions, gardenServiceFallback } from "@/lib/lead-schema";
 
 export default async function HomePage() {
   const [properties, services, gallery, zones, heroSlides, content] = await Promise.all([
@@ -52,7 +52,7 @@ export default async function HomePage() {
       <Gallery content={content.gallery} images={gallery} />
       <About content={content.about} stats={stats} />
       <CtaBand content={content.cta} />
-      <RequestSection content={content.request} serviceOptions={[...services.map((s) => s.title), ...extraServiceOptions]} />
+      <RequestSection content={content.request} serviceOptions={[...(services.length ? services.map((s) => s.title) : gardenServiceFallback), ...extraServiceOptions]} />
     </>
   );
 }

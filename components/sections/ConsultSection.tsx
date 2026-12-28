@@ -9,8 +9,8 @@ import { serviceIcons } from "./Services";
 /** Servicios sin portafolio de fotos (Mantenimiento, Supervisión y Asesoría Técnica): se atienden por WhatsApp. */
 export async function ConsultSection({ content, services }: { content: Heading; services: Service[] }) {
   const consult = services.filter((s) => s.mode === "consulta");
-  if (!consult.length) return null;
   const { whatsapp } = await getBusiness();
+  if (!consult.length) return <ConsultFallback content={content} whatsapp={whatsapp} />;
 
   return (
     <section id="asesoria" aria-labelledby="asesoria-titulo" className="bg-bosque py-24 text-marfil sm:py-32">
@@ -41,6 +41,28 @@ export async function ConsultSection({ content, services }: { content: Heading; 
             );
           })}
         </ul>
+      </div>
+    </section>
+  );
+}
+
+/**
+ * Sin servicios de consulta publicados en el panel, la sección sigue existiendo (el menú enlaza a
+ * «#asesoria») con un solo acceso a WhatsApp. Con servicios publicados se usa la vista de arriba.
+ */
+function ConsultFallback({ content, whatsapp }: { content: Heading; whatsapp: string }) {
+  return (
+    <section id="asesoria" aria-labelledby="asesoria-titulo" className="bg-bosque py-24 text-marfil sm:py-32">
+      <div className="container-site">
+        <SectionHeading id="asesoria-titulo" tone="light" {...content} />
+        <a
+          href={waLink(whatsapp, "Hola, quiero una asesoría sobre mi jardín o terreno.")}
+          target="_blank"
+          rel="noopener noreferrer"
+          className={buttonClasses({ variant: "gold", className: "mt-12 inline-flex" })}
+        >
+          Consultar por WhatsApp
+        </a>
       </div>
     </section>
   );

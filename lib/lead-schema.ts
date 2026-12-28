@@ -21,3 +21,9 @@ export type LeadInput = z.input<typeof leadSchema>;
 export type LeadFieldErrors = Partial<Record<keyof LeadInput, string>>;
 
 export const extraServiceOptions = ["Compra de propiedad", "Alquiler de propiedad", "Vender mi propiedad", "Otro"];
+
+/**
+ * Opciones de jardinería para el formulario mientras no haya servicios publicados en el panel,
+ * para que quien busca jardinería pueda pedirla. Con servicios publicados se usan sus títulos.
+ */
+export const gardenServiceFallback = ["Diseño y siembra de jardines", "Mantenimiento de jardines", "Diseños ornamentales"];
