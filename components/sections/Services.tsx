@@ -1,6 +1,7 @@
 import { ArrowUpRight, ClipboardCheck, Flower2, Lightbulb, Sprout, Trees, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { formatServicePrice } from "@/lib/format";
+import { gardenServiceFallback } from "@/lib/lead-schema";
 import type { Heading } from "@/lib/types";
 import type { Service, ServiceIcon } from "@/lib/types";
 import { ButtonLink } from "../ui/Button";
@@ -18,7 +19,7 @@ export const serviceIcons: Record<ServiceIcon, LucideIcon> = {
 /** Servicios con portafolio de fotos: Jardinería y Diseños Ornamentales. */
 export function Services({ content, services }: { content: Heading; services: Service[] }) {
   const portfolio = services.filter((s) => s.mode === "portafolio");
-  if (!portfolio.length) return null;
+  if (!portfolio.length) return <ServicesFallback content={content} />;
 
   return (
     <section id="servicios" aria-labelledby="servicios-titulo" className="py-24 sm:py-32">
@@ -83,6 +84,46 @@ export function Services({ content, services }: { content: Heading; services: Se
             })}
           </ul>
         </div>
+      </div>
+    </section>
+  );
+}
+
+const fallbackIcons: LucideIcon[] = [Sprout, Trees, Flower2];
+
+/**
+ * Mientras no haya servicios de portafolio publicados en el panel, la sección sigue existiendo
+ * (el menú enlaza a «#servicios») con los servicios generales y un botón de solicitud.
+ * En cuanto se publique un servicio en el panel, se usa la vista completa de arriba.
+ */
+function ServicesFallback({ content }: { content: Heading }) {
+  return (
+    <section id="servicios" aria-labelledby="servicios-titulo" className="py-24 sm:py-32">
+      <div className="container-site">
+        <div className="flex flex-col justify-between gap-8 lg:flex-row lg:items-end">
+          <SectionHeading id="servicios-titulo" {...content} />
+          <ButtonLink href="/#galeria" variant="outline" size="lg" className="self-start lg:self-auto">
+            Ver proyectos realizados
+          </ButtonLink>
+        </div>
+        <ul className="mt-16 grid grid-cols-1 gap-5 md:grid-cols-3 md:gap-8">
+          {gardenServiceFallback.map((title, i) => {
+            const Icon = fallbackIcons[i % fallbackIcons.length];
+            return (
+              <li key={title} className="reveal">
+                <article className="flex h-full flex-col gap-6 rounded-[2rem] bg-papel p-8 ring-1 ring-arena-borde sm:p-10">
+                  <span className="flex h-14 w-14 items-center justify-center rounded-full bg-arena text-bosque">
+                    <Icon className="h-6 w-6" strokeWidth={1.5} aria-hidden />
+                  </span>
+                  <h3 className="text-3xl">{title}</h3>
+                  <ButtonLink href="/#solicitar" variant="forest" className="mt-auto self-start">
+                    Solicitar
+                  </ButtonLink>
+                </article>
+              </li>
+            );
+          })}
+        </ul>
       </div>
     </section>
   );

@@ -6,7 +6,7 @@ import { Header } from "@/components/layout/Header";
 import { PreviewBar } from "@/components/layout/PreviewBar";
 import { RevealObserver } from "@/components/ui/RevealObserver";
 import { WhatsAppButton } from "@/components/ui/WhatsAppButton";
-import { getBusiness, getNav, getSettings } from "@/lib/data";
+import { getBusiness, getSettings } from "@/lib/data";
 import { jsonLdScript, localBusinessJsonLd } from "@/lib/seo";
 import { siteConfig } from "@/lib/site-config";
 
@@ -50,7 +50,7 @@ export const viewport: Viewport = {
 };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
-  const [business, { logo }, nav] = await Promise.all([getBusiness(), getSettings(), getNav()]);
+  const [business, { logo }] = await Promise.all([getBusiness(), getSettings()]);
   return (
     <html lang="es-DO" className={`${serif.variable} ${sans.variable}`} suppressHydrationWarning>
       <head>
@@ -63,7 +63,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         >
           Saltar al contenido
         </a>
-        <Header business={business} logo={logo} nav={nav} />
+        <Header business={business} logo={logo} />
         <main id="contenido">{children}</main>
         <Footer />
         <WhatsAppButton />

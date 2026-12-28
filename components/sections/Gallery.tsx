@@ -9,7 +9,7 @@ import { SmartImage } from "../ui/SmartImage";
 
 const Lightbox = dynamic(() => import("../ui/Lightbox"), { ssr: false });
 
-const tabs: { value: GalleryCategory | "todas"; label: string }[] = [
+const allTabs: { value: GalleryCategory | "todas"; label: string }[] = [
   { value: "todas", label: "Todo" },
   { value: "jardines", label: "Jardines" },
   { value: "propiedades", label: "Propiedades" },
@@ -25,6 +25,8 @@ export function Gallery({ content, images }: { content: Heading; images: Gallery
   const [tab, setTab] = useState<GalleryCategory | "todas">("todas");
   const [open, setOpen] = useState<number | null>(null);
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
+  // Solo las pestañas con fotos: sin fotos de propiedades no se muestra una pestaña vacía.
+  const tabs = useMemo(() => allTabs.filter((t) => t.value === "todas" || images.some((i) => i.category === t.value)), [images]);
   const list = useMemo(() => (tab === "todas" ? images : images.filter((i) => i.category === tab)), [images, tab]);
   if (!images.length) return null;
 
