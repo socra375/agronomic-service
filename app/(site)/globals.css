@@ -274,7 +274,7 @@
   transform: none;
 }
 
-/* ---------- Efectos ligados al scroll (mejora progresiva, solo CSS) ---------- */
+/* ---------- Efectos ligados al scroll (mejora progresiva) ---------- */
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
     .reveal {
@@ -283,12 +283,19 @@
       animation-range: entry 0% cover 30%;
     }
     @keyframes reveal-in {
-      from { opacity: 0; translate: 0 24px; }
+      from { opacity: 0; translate: 0 36px; }
       to { opacity: 1; translate: 0 0; }
     }
-  }
-  @media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
-    /* Capa de fotos más alta por arriba; baja hasta un 8 % de su altura al hacer scroll */
+    /* Paralaje de imágenes grandes (Nosotros, CTA): la capa es más alta que su marco y se desplaza */
+    .parallax-img {
+      animation: img-parallax linear both;
+      animation-timeline: view();
+    }
+    @keyframes img-parallax {
+      from { translate: 0 -6%; }
+      to { translate: 0 6%; }
+    }
+    /* Hero: capa de fotos más alta por arriba; baja con el scroll (6 % en móvil, 8 % en escritorio) */
     .hs-parallax {
       inset: -10% 0 0 0;
       animation: hs-parallax linear both;
@@ -297,7 +304,27 @@
     }
     @keyframes hs-parallax {
       from { translate: 0 0; }
+      to { translate: 0 6%; }
+    }
+  }
+  @media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
+    @keyframes hs-parallax {
+      from { translate: 0 0; }
       to { translate: 0 8%; }
     }
+  }
+}
+
+/* Respaldo de reveal sin scroll-timeline (Safari < 26, Firefox): lo activa RevealObserver.
+   La clase reveal-js la pone el JS, así que sin JS el contenido siempre se ve. */
+@media (prefers-reduced-motion: no-preference) {
+  html.reveal-js .reveal {
+    opacity: 0;
+    translate: 0 36px;
+    transition: opacity 0.7s ease-out, translate 0.7s ease-out;
+  }
+  html.reveal-js .reveal.is-visible {
+    opacity: 1;
+    translate: 0 0;
   }
 }
